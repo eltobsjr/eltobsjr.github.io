@@ -1,0 +1,6 @@
+# worker/.dev.vars (ignorado pelo git) é preenchido pelo `npm run configurar`.
+DATABASE_URL=
+SAL=
+TURNSTILE_SECRET=
+ALLOWED_ORIGINS=http://localhost:4173
+# BUTTONDOWN_API_KEY=   (só quando o e-mail for ligado)

@@ -1,0 +1,21 @@
+{
+  "nome": "Elto.dev — Newsletter",
+  "headline": "Ideias, código e produtos reais.",
+  "descricao": "Reflexões sobre tecnologia, inteligência artificial, desenvolvimento de software, empreendedorismo e os bastidores de quem constrói produtos digitais.",
+  "autor": "Elto Borges",
+  "siteUrl": "https://eltobsjr.github.io",
+  "contatoEmail": "eltobsjr.developer@gmail.com",
+  "porPagina": 6,
+  "categorias": [
+    "Desenvolvimento de software",
+    "Inteligência artificial e automação",
+    "Arquitetura de sistemas",
+    "Startups e empreendedorismo",
+    "Projetos autorais e open source",
+    "Hackathons e inovação",
+    "Experiências e aprendizados"
+  ],
+  "api": "",
+  "turnstileSiteKey": "",
+  "emailAtivo": false
+}

@@ -1,9 +1,10 @@
 :root {
   --bg: #08080b; --bg-1: #0e0e13; --bg-2: #14141b;
   --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.16);
-  --ink: #ececf0; --ink-dim: #a1a1ac; --ink-muted: #6c6c78;
+  --ink: #ececf0; --ink-dim: #a1a1ac; --ink-muted: #85858f;
   --accent: #8b5cf6; --accent-2: #22d3ee; --accent-rgb: 139,92,246;
   --on-accent: #fff;
+  --accent-forte: #7c3aed;
   --nav-bg: rgba(8,8,11,.7);
   --display: "Space Grotesk", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
@@ -12,7 +13,7 @@
   --bg: #f6f5f1; --bg-1: #fff; --bg-2: #efeee9;
   --line: rgba(10,10,10,.1); --line-2: rgba(10,10,10,.2);
   --ink: #0b0b0e; --ink-dim: #3a3a44; --ink-muted: #5a5a66;
-  --accent: #6d28d9; --accent-2: #0e7490; --accent-rgb: 109,40,217;
+  --accent: #6d28d9; --accent-forte: #6d28d9; --accent-2: #0e7490; --accent-rgb: 109,40,217;
   --nav-bg: rgba(246,245,241,.85);
 }
 * { box-sizing: border-box; }
@@ -49,8 +50,8 @@ main, .topo, .rodape { position: relative; z-index: 1; }
 
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border: 1px solid var(--line-2); border-radius: 10px; font-size: 15px; font-weight: 500; transition: transform .15s, border-color .15s, background .15s; }
 .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
-.btn-cheio { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.btn-cheio:hover { background: color-mix(in srgb, var(--accent) 85%, #fff); }
+.btn-cheio { background: var(--accent-forte); border-color: var(--accent-forte); color: var(--on-accent); }
+.btn-cheio:hover { background: color-mix(in srgb, var(--accent-forte) 88%, #000); }
 .btn-fino { padding: 8px 14px; font-size: 13px; }
 
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); }
@@ -99,7 +100,7 @@ main, .topo, .rodape { position: relative; z-index: 1; }
 .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
 .filtro { padding: 7px 14px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 14px; color: var(--ink-dim); transition: all .15s; }
 .filtro:hover { color: var(--ink); border-color: var(--accent); }
-.filtro[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.filtro[aria-selected="true"], .filtro[aria-pressed="true"] { background: var(--accent-forte); border-color: var(--accent-forte); color: var(--on-accent); }
 
 /* projetos em zig-zag */
 .projetos { display: grid; gap: 28px; }

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Painel — newsletter (local)</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/site.css" /><link rel="stylesheet" href="/assets/css/newsletter.css" />
+  <style>
+    body { font-size: 15px; }
+    .p { width: min(1320px, 100% - 28px); margin: 0 auto; padding: 18px 0 60px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+    .linha { all: unset; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grade { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .item { display: block; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-1); margin-bottom: 6px; }
+    .item[aria-current] { border-color: var(--accent); }
+    .item small, .meta { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--ink-dim); }
+    form, .caixa { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+    label { display: grid; gap: 4px; font-size: 12.5px; color: var(--ink-dim); min-width: 0; }
+    input, select, textarea { font: inherit; color: var(--ink); background: var(--bg-1); border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0; }
+    input[type=checkbox] { width: auto; } .check { display: flex; align-items: center; gap: 6px; }
+    .dois { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .editor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    textarea#corpo { height: 62vh; font-family: var(--mono); font-size: 13px; line-height: 1.6; resize: vertical; }
+    #previa { height: 62vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 12px 18px; font-size: 15px; }
+    .btn { padding: 8px 14px; font-size: 14px; } .perigo { border-color: #f87171; }
+    #aviso { min-height: 24px; color: var(--accent-2); font-family: var(--mono); font-size: 12.5px; }
+    [hidden] { display: none !important; }
+    .barra .btn { padding: 6px 10px; font-size: 13px; } .barra select { width: auto; padding: 6px 8px; font-size: 13px; }
+    .dlg { width: min(640px, 100% - 24px); max-height: 90vh; color: var(--ink); background: var(--bg-1); border: 1px solid var(--line-2); border-radius: 14px; padding: 18px; }
+    .dlg::backdrop { background: rgba(0, 0, 0, .6); } .dlg h2 { font-size: 18px; }
+    .foto-linha { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: start; padding-top: 10px; border-top: 1px solid var(--line); }
+    .foto-linha img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+    @media (max-width: 900px) { .grade, .editor { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body class="nl">
+  <div class="p">
+    <div class="linha">
+      <strong class="marca">painel_</strong><span class="meta">local e privado</span>
+      <button class="btn" id="aba-pub" type="button">Publicações</button>
+      <button class="btn" id="aba-com" type="button">Comentários <b id="pendentes"></b></button>
+      <button class="btn btn-cheio" id="site" type="button">Atualizar o site</button>
+    </div>
+    <p id="aviso" role="status" aria-live="polite"></p>
+    <section class="grade" id="tela-pub">
+      <div><button class="btn" id="nova" type="button">+ Nova publicação</button><div id="lista" style="margin-top:10px"></div></div>
+      <form id="form">
+        <div class="dois"><label>Título<input name="titulo" required maxlength="200" /></label><label>Slug (endereço; vazio gera do título)<input name="slug" maxlength="100" /></label></div>
+        <label>Subtítulo<input name="subtitulo" /></label>
+        <label>Resumo<input name="descricao" maxlength="300" /></label>
+        <div class="dois"><label>Categoria<select name="categoria"></select></label><label>Data<input name="data" type="date" /></label><label>Tags (separadas por vírgula)<input name="tags" /></label></div>
+        <div class="dois"><label>Imagem de capa<input name="capa" placeholder="/midia/… ou /assets/…" /></label><label>Descrição da capa<input name="capa_alt" /></label><label>Enviar capa<input type="file" id="arquivo-capa" accept="image/*" /></label></div>
+        <label>Legenda e crédito da capa<input name="capa_legenda" maxlength="300" placeholder="O que a foto mostra. Foto: autor" /></label>
+        <div class="linha barra" role="toolbar" aria-label="Formatação do texto">
+          <button class="btn" type="button" data-envolver="**"><b>Negrito</b></button>
+          <button class="btn" type="button" data-envolver="_"><i>Itálico</i></button>
+          <button class="btn" type="button" id="link">Link</button>
+          <select id="pub-link" aria-label="Link para outra publicação"><option value="">Link para publicação…</option></select>
+          <button class="btn" type="button" id="foto">Foto</button>
+          <button class="btn" type="button" id="video">Vídeo</button>
+          <label class="btn">Anexo<input type="file" id="anexo" accept=".pdf,.mp3,.mp4,.webm,application/pdf,audio/mpeg,video/mp4,video/webm" hidden /></label>
+          <button class="btn" type="button" data-caixa="">Citação</button>
+          <button class="btn" type="button" data-caixa="DESTAQUE">Destaque</button>
+          <button class="btn" type="button" data-caixa="NOTA">Nota</button>
+          <button class="btn" type="button" data-caixa="DICA">Dica</button>
+          <button class="btn" type="button" data-caixa="ATENÇÃO">Atenção</button>
+          <button class="btn" type="button" data-caixa="QUADRO">Quadro</button>
+          <button class="btn" type="button" data-inserir="---">Linha divisória</button>
+          <button class="btn" type="button" data-inserir="![Legenda do QR](qr:https://)">QR code</button>
+          <button class="btn" type="button" data-inserir="Texto com referência[^1].&#10;&#10;[^1]: [Nome da fonte](https://)">Referência</button>
+          <button class="btn" type="button" data-inserir="```js&#10;&#10;```">Código</button>
+        </div>
+        <div class="editor"><label>Texto (Markdown)<textarea name="corpo" id="corpo"></textarea></label><div><label>Prévia</label><div id="previa" class="prosa"></div></div></div>
+        <div class="linha">
+          <label class="check"><input type="checkbox" name="destaque" /> Destacar</label>
+          <span class="meta" id="situacao"></span>
+          <button class="btn" type="submit" value="rascunho">Salvar rascunho</button>
+          <button class="btn btn-cheio" type="submit" value="publicado">Publicar</button>
+          <button class="btn" type="button" id="zerar">Zerar curtidas</button>
+          <button class="btn perigo" type="button" id="excluir">Excluir</button>
+        </div>
+      </form>
+    </section>
+    <section class="caixa" id="tela-com" hidden></section>
+  </div>
+  <dialog class="dlg" id="dlg-foto" aria-labelledby="dlg-foto-titulo">
+    <form class="caixa" id="form-foto">
+      <h2 id="dlg-foto-titulo">Inserir foto</h2>
+      <label>Arquivos (uma foto, ou várias para galeria)<input type="file" id="fotos" accept="image/*" multiple required /></label>
+      <div id="linhas-foto" class="caixa"></div>
+      <label>Posição (só para uma foto)<select name="posicao"><option value="">Coluna</option><option value="largo">Largo</option><option value="esquerda">Esquerda</option><option value="direita">Direita</option></select></label>
+      <div class="linha"><button class="btn" type="button" id="foto-cancelar">Cancelar</button><button class="btn btn-cheio" type="submit">Inserir</button></div>
+    </form>
+  </dialog>
+  <script src="/painel.js"></script>
+</body>
+</html>

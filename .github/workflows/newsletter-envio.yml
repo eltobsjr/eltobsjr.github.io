@@ -1,0 +1,50 @@
+# Envio de uma edição. Só roda manualmente; o disparo real exige digitar o slug de novo.
+name: Newsletter - enviar edição
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Slug da edição publicada"
+        required: true
+        type: string
+      modo:
+        description: "rascunho = só prepara no Buttondown; enviar = dispara para a lista"
+        required: true
+        type: choice
+        default: rascunho
+        options: [rascunho, enviar]
+      confirmacao:
+        description: "Para enviar: digite o slug novamente"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newsletter-envio
+  cancel-in-progress: false
+
+jobs:
+  enviar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Crie o environment "newsletter" com revisor obrigatório para uma segunda trava.
+    environment: newsletter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # entradas passam por variáveis de ambiente para não virarem comando no shell
+      - run: node scripts/enviar.mjs "$SLUG" --modo "$MODO" --confirmar "$CONFIRMACAO"
+        env:
+          SLUG: ${{ inputs.slug }}
+          MODO: ${{ inputs.modo }}
+          CONFIRMACAO: ${{ inputs.confirmacao }}
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL_LEITURA }}

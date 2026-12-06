@@ -1,0 +1,19 @@
+name = "eltodev-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Origens que podem chamar o Worker, separadas por vírgula.
+ALLOWED_ORIGINS = "https://eltobsjr.github.io"
+
+# Até 10 ações por minuto por IP (requer wrangler 4.36 ou mais novo).
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+[observability]
+enabled = true
