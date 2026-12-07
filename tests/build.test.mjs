@@ -163,3 +163,14 @@ test("capa com legenda e link entre publicações no build", async (t) => {
   assert.match(ler("newsletter/dois/index.html"), /href="\/newsletter\/um\/">a primeira/);
   await assert.rejects(gerar(t, [{ slug: "dois", corpo: "[x](pub:nenhuma)" }]), /não está no ar: nenhuma/);
 });
+
+test("hub com uma só edição não repete o cartão em 'Todas as edições'", async () => {
+  const { hub } = await import("../scripts/lib/templates.mjs");
+  const { normalizar, paraEdicao } = await import("../scripts/lib/conteudo.mjs");
+  const ed = (slug) => paraEdicao(normalizar({ titulo: `Texto ${slug}`, slug, descricao: "r", categoria: config.categorias[0], corpo: "oi", status: "publicado", data: "2026-01-01" }), config);
+  const uma = hub(config, [ed("a")], RAIZ);
+  assert.equal((uma.match(/\/newsletter\/a\//g) || []).length >= 1, true);
+  assert.doesNotMatch(uma, /Todas as edições/);
+  const duas = hub(config, [ed("a"), ed("b")], RAIZ);
+  assert.match(duas, /Todas as edições/);
+});

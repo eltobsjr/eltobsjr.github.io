@@ -66,6 +66,8 @@ Depois faça commit e push na `main`. Em **Settings → Pages**, a fonte deve se
 
 **Pelo painel:** `npm run painel`, abra o link impresso no terminal, escreva, use a prévia, "Publicar" e "Atualizar o site".
 
+"Ver como fica no site" abre numa nova aba a página inteira (cabeçalho, capa, sumário, rodapé e outras edições), montada com o mesmo modelo do build. Não grava nada e vale só enquanto o painel está aberto. Curtidas e comentários não funcionam nela.
+
 **Pela IA:** peça para publicar um texto seu. Ela corrige só ortografia e gramática, mostra as correções, salva em `rascunhos/` e envia com `npm run publicar` (regras em `CLAUDE.md`). Formato: [`modelo.md`](modelo.md). Imagens com caminho local são enviadas junto.
 
 "Atualizar o site" e `--publicar` usam o `gh` já logado no seu computador.

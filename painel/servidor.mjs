@@ -8,10 +8,11 @@ import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { lerConfig } from "../scripts/lib/config.mjs";
-import { normalizar, validar, MIDIA } from "../scripts/lib/conteudo.mjs";
+import { lerEdicoes, normalizar, paraEdicao, validar, MIDIA } from "../scripts/lib/conteudo.mjs";
 import { conectar, listarPublicacoes, obterPublicacao, salvarPublicacao } from "../scripts/lib/db.mjs";
 import { renderizar } from "../scripts/lib/markdown.mjs";
 import { criarMidia } from "../scripts/lib/midia.mjs";
+import { artigo } from "../scripts/lib/templates.mjs";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".mp3": "audio/mpeg", ".pdf": "application/pdf", ".webm": "video/webm", ".svg": "image/svg+xml", ".mp4": "video/mp4" };
@@ -57,6 +58,10 @@ export function criarPainel({ db, config, midia, token, porta, publicar = public
     } catch (e) { if (e.code === "23505") falhar(409, `já existe uma publicação com o slug ${p.slug}`); throw e; }
   }
 
+  /* páginas de pré-visualização: ficam só na memória e somem ao fechar o painel */
+  const paginas = new Map();
+  const AVISO = '<p style="position:fixed;inset:auto 12px 12px auto;z-index:99;margin:0;padding:6px 12px;border:1px solid #f59e0b;border-radius:8px;background:#1c1405;color:#fcd34d;font:12px/1.4 monospace">Pré-visualização: é assim que a página fica no site. Curtidas, comentários e links entre páginas só funcionam depois de publicar.</p>';
+
   const rotas = [
     ["GET", /^estado$/, () => ({ categorias: config.categorias, upload: midia.podeEnviar })],
     ["GET", /^publicacoes$/, () => db.query(`select p.id, p.slug, p.titulo, p.status, to_char(p.data, 'YYYY-MM-DD') as data,
@@ -76,6 +81,21 @@ export function criarPainel({ db, config, midia, token, porta, publicar = public
       const { corpo: texto, slug } = await json(req);
       for (const m of String(texto).matchAll(MIDIA)) await midia.baixar(m[1].replace(/[.]+$/, ""), join(raiz, ".cache/midia"));
       try { return { html: renderizar(String(texto), raiz, { slugs: await publicados(slug) }).html }; } catch (e) { return falhar(400, e.message); }
+    }],
+    ["POST", /^pagina$/, async (req) => {
+      const p = normalizar(await json(req));
+      const erros = validar({ ...p, status: "rascunho" }, config);
+      if (erros.length) falhar(400, erros.join("; "));
+      const outras = (await lerEdicoes(db, config)).filter((o) => o.slug !== p.slug);
+      for (const m of `${p.corpo} ${p.capa} ${outras.map((o) => o.capa).join(" ")}`.matchAll(MIDIA)) await midia.baixar(m[1].replace(/[.]+$/, ""), join(raiz, ".cache/midia"));
+      let r;
+      try { r = renderizar(p.corpo, raiz, { slugs: await publicados(p.slug) }); } catch (e) { return falhar(400, e.message); }
+      /* renderiza como publicada, que é como a página vai aparecer no site */
+      const html = artigo(config, paraEdicao({ ...p, status: "publicado" }, config), r, outras, raiz).replace(/<body[^>]*>/, (b) => b + AVISO);
+      const id = randomBytes(12).toString("base64url");
+      paginas.set(id, html);
+      if (paginas.size > 20) paginas.delete(paginas.keys().next().value);
+      return { url: `/previa/${id}` };
     }],
     ["POST", /^midias$/, async (req) => ({ url: `/midia/${await midia.enviar(await corpo(req, 30_000_000), req.headers["content-type"])}` })],
     ["GET", /^comentarios$/, () => db.query("select c.id, c.nome, c.texto, c.status, c.criado_em, p.titulo from comentarios c join publicacoes p on p.id = c.publicacao_id order by (c.status = 'pendente') desc, c.criado_em desc limit 300")],
@@ -105,6 +125,8 @@ export function criarPainel({ db, config, midia, token, porta, publicar = public
         falhar(404, "rota desconhecida");
       }
       if (req.method !== "GET") falhar(405, "método não permitido");
+      const paginaPedida = /^\/previa\/([\w-]{16})$/.exec(caminho);
+      if (paginaPedida) return enviar(paginas.has(paginaPedida[1]) ? 200 : 404, "text/html; charset=utf-8", paginas.get(paginaPedida[1]) || "pré-visualização expirada: gere de novo pelo painel");
       const midiaPedida = /^\/midia\/([a-z0-9][a-z0-9._-]*)$/.exec(caminho);
       const arquivo = caminho === "/" ? join(raiz, "painel/index.html")
         : caminho === "/painel.js" ? join(raiz, "painel/painel.js")

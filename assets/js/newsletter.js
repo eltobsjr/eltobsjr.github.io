@@ -120,7 +120,7 @@
         li.append(el("b", c.nome), el("time", new Date(c.criado_em).toLocaleDateString("pt-BR")), el("p", c.texto));
         return li;
       }) : [el("li", "Ainda não há comentários.")]));
-    }).catch(() => { aviso.textContent = "Curtidas e comentários estão indisponíveis agora."; });
+    }).catch(() => { aviso.textContent = "Curtidas e comentários estão indisponíveis agora."; for (const c of $$("input, textarea, button", form)) c.disabled = true; });
     curtir.addEventListener("click", () => { curtir.disabled = true; chamar("/curtir", {}).then(placar).catch((e) => { curtir.disabled = false; aviso.textContent = e.message === "rate_limited" ? MENSAGENS.rate_limited : "Não foi possível curtir agora."; }); });
 
     const preparar = () => (preparando ||= carregarTurnstile().then((t) => {

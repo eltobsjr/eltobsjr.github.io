@@ -161,7 +161,7 @@ export function hub(config, edicoes, raiz) {
         <div class="destaque">${cartao(destaque, raiz)}</div>
       </div>
     </section>
-    <section class="sec" id="edicoes" aria-labelledby="edicoes-titulo">
+    ${edicoes.length > 1 ? `    <section class="sec" id="edicoes" aria-labelledby="edicoes-titulo">
       <div class="wrap">
         <header class="sec-cab"><h2 id="edicoes-titulo">Todas as edições</h2></header>
         <div class="ferramentas" hidden data-ferramentas>
@@ -176,7 +176,7 @@ export function hub(config, edicoes, raiz) {
         <div class="vazio" hidden data-sem-resultado><p>Nenhuma edição corresponde à busca.</p><button type="button" class="btn btn-fino" data-limpar>Limpar filtros</button></div>
         <nav class="paginas" aria-label="Paginação" hidden data-paginas></nav>
       </div>
-    </section>`
+    </section>` : ""}`
     : `<section class="sec" id="edicoes" aria-labelledby="edicoes-titulo">
       <div class="wrap">
         <div class="vazio">

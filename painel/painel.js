@@ -33,6 +33,15 @@
   const previa = tentar(async () => { $("#previa").innerHTML = (await api("previa", "POST", { corpo: form.elements.corpo.value, slug: form.elements.slug.value })).html; });
   let espera;
   form.addEventListener("input", (e) => { sujo = true; if (e.target.name === "corpo") { clearTimeout(espera); espera = setTimeout(previa, 400); } });
+  /* abre a página inteira, com o mesmo modelo do site; a aba é aberta já no clique para o navegador não bloquear */
+  $("#ver-pagina").onclick = tentar(async () => {
+    const aba = window.open("", "_blank");
+    try {
+      dizer("Montando a página…");
+      const d = Object.fromEntries(new FormData(form)); d.destaque = form.elements.destaque.checked;
+      aba.location = (await api("pagina", "POST", d)).url; dizer("");
+    } catch (e) { aba.close(); throw e; }
+  });
   const descartar = () => !sujo || confirm("Descartar as alterações não salvas?");
   addEventListener("beforeunload", (e) => { if (sujo) e.preventDefault(); });
 

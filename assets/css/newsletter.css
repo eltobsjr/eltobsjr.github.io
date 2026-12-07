@@ -230,3 +230,10 @@ pre.codigo:focus-visible { outline-offset: -3px; }
 
 /* caixas ao lado de foto flutuante ficam ao lado dela, sem passar por baixo */
 .prosa .quadro, .prosa blockquote.destaque { display: flow-root; }
+
+/* em tela de toque, links e botões pequenos ganham área de toque de 44px sem mudar o desenho */
+@media (pointer: coarse) {
+  .sumario summary { padding-block: 13px; }
+  .sumario a { padding-block: 10px; }
+  .proj-link, .rodape-nl a { display: inline-flex; align-items: center; min-height: 44px; }
+}

@@ -127,3 +127,21 @@ test("enviarImagens troca só o caminho e mantém posição e legenda", async (t
   const texto = await enviarImagens('![Foto](foto.png#direita "Legenda. Foto: X")\n![Outra](foto.png)\n[link](https://exemplo.com) [pub](pub:um) ![QR](qr:https://exemplo.com)', pasta, midiaFalsa);
   assert.equal(texto, '![Foto](/midia/enviado.webp#direita "Legenda. Foto: X")\n![Outra](/midia/enviado.webp)\n[link](https://exemplo.com) [pub](pub:um) ![QR](qr:https://exemplo.com)');
 });
+
+test("pré-visualização da página: usa o modelo do site e não grava nada", async (t) => {
+  const { db, pedir } = await subir(t);
+  const r = await pedir("POST", "/api/pagina", { corpo: { ...texto, titulo: "Texto em revisão", status: "rascunho", descricao: "", corpo: "## Parte um\n\nOlá.\n\n## Parte dois\n\nTchau.\n\n## Parte três\n\nFim." } });
+  assert.equal(r.status, 200);
+  const { url } = r.json();
+  assert.match(url, /^\/previa\/[\w-]{16}$/);
+  const pagina = await pedir("GET", url);
+  assert.equal(pagina.status, 200);
+  assert.match(pagina.corpo, /<h1>Texto em revisão<\/h1>/);
+  assert.match(pagina.corpo, /Nesta edição/);
+  assert.match(pagina.corpo, /Pré-visualização: é assim que a página fica no site/);
+  assert.equal((await db.query("select * from publicacoes")).length, 0);
+  assert.equal((await pedir("GET", "/previa/aaaaaaaaaaaaaaaa")).status, 404);
+  assert.equal((await pedir("POST", "/api/pagina", { corpo: { ...texto, titulo: "" } })).status, 400);
+  assert.equal((await pedir("POST", "/api/pagina", { corpo: { ...texto, corpo: "[a](pub:sumiu)" } })).status, 400);
+  assert.equal((await pedir("POST", "/api/pagina", { corpo: texto, token: "errado" })).status, 401);
+});
