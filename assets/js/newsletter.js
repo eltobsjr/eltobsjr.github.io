@@ -142,6 +142,32 @@
     });
   }
 
+  /* ---------- carrossel da home: rolagem nativa; botões e contador só quando há mais do que cabe ---------- */
+  for (const car of $$("[data-carrossel]")) {
+    const pista = $("[data-car-pista]", car), slides = $$(".nl-slide", pista), ctrl = $("[data-car-ctrl]", car);
+    const pos = $("[data-car-pos]", car), ant = $("[data-car-ant]", car), prox = $("[data-car-prox]", car);
+    const reduzir = matchMedia("(prefers-reduced-motion: reduce)");
+    const passo = () => slides[0].offsetWidth + (parseFloat(getComputedStyle(pista).columnGap) || 0);
+    const atualizar = () => {
+      const sobra = pista.scrollWidth - pista.clientWidth > 4;
+      ctrl.hidden = !sobra;
+      if (!sobra) return;
+      const e = pista.getBoundingClientRect();
+      const vis = slides.map((s, i) => [s.getBoundingClientRect(), i]).filter(([r]) => r.right > e.left + r.width * .5 && r.left < e.right - r.width * .5).map(([, i]) => i);
+      const a = vis.length ? vis[0] : 0, b = vis.length ? vis[vis.length - 1] : 0;
+      pos.textContent = a === b ? `${a + 1} de ${slides.length}` : `${a + 1} a ${b + 1} de ${slides.length}`;
+      ant.disabled = pista.scrollLeft <= 4;
+      prox.disabled = pista.scrollLeft >= pista.scrollWidth - pista.clientWidth - 4;
+    };
+    const ir = (d) => pista.scrollBy({ left: d * passo(), behavior: reduzir.matches ? "auto" : "smooth" });
+    ant.addEventListener("click", () => ir(-1));
+    prox.addEventListener("click", () => ir(1));
+    let quadro = 0;
+    pista.addEventListener("scroll", () => { cancelAnimationFrame(quadro); quadro = requestAnimationFrame(atualizar); }, { passive: true });
+    new ResizeObserver(atualizar).observe(pista);
+    atualizar();
+  }
+
   /* ---------- animações: reiniciar recarrega o iframe; tela cheia usa a API do navegador ---------- */
   for (const figura of $$("figure.animacao")) {
     const quadro = $("iframe", figura);

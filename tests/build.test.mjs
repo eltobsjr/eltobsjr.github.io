@@ -202,3 +202,29 @@ test("sem animação citada, nada é copiado para o site", async (t) => {
   const { saida } = await gerar(t, [{}]);
   assert.equal(existsSync(join(saida, "animacoes")), false);
 });
+
+test("home: carrossel com todas as publicações, da mais recente para a mais antiga, com botões escondidos até o JS ligar", async (t) => {
+  const { ler } = await gerar(t, [{ slug: "um", data: "2026-01-10" }, { slug: "dois", data: "2026-02-01" }, { slug: "tres", data: "2026-03-05" }]);
+  const home = ler("index.html");
+  assert.match(home, /data-carrossel role="region" aria-roledescription="carrossel"/);
+  assert.equal((home.match(/class="ed nl-slide"/g) || []).length, 3);
+  assert.deepEqual([...home.matchAll(/<h3><a href="(\/newsletter\/[a-z]+\/)"/g)].map((m) => m[1]), ["/newsletter/tres/", "/newsletter/dois/", "/newsletter/um/"]);
+  assert.match(home, /aria-label="1 de 3"/);
+  assert.match(home, /data-car-ctrl hidden/);
+  assert.match(home, /aria-label="Publicação anterior"/);
+  assert.match(home, /aria-label="Próxima publicação"/);
+  assert.match(home, /Ver todas as publicações/);
+});
+
+test("home: com uma publicação o cartão aparece sem rótulo de plural, e sem nenhuma não há carrossel", async (t) => {
+  const uma = (await gerar(t, [{}])).ler("index.html");
+  assert.equal((uma.match(/class="ed nl-slide"/g) || []).length, 1);
+  assert.doesNotMatch(uma, /Todas as publicações/);
+  const nenhuma = (await gerar(t)).ler("index.html");
+  assert.doesNotMatch(nenhuma, /data-carrossel/);
+  assert.match(nenhuma, /As primeiras publicações estão a caminho/);
+});
+
+test("carrossel: o CSS respeita o atributo hidden dos controles (senão aparecem com uma só publicação)", () => {
+  assert.match(readFileSync(join(RAIZ, "assets/css/newsletter.css"), "utf8"), /\.nl-car-ctrl\[hidden\]\s*\{\s*display:\s*none/);
+});

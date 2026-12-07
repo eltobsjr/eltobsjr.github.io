@@ -36,7 +36,7 @@ export async function construir({ raiz = RAIZ, saida = join(raiz, "_site"), banc
 
   const index = readFileSync(join(raiz, "index.html"), "utf8");
   if (!index.includes(MARCADOR)) throw new Error(`index.html sem o marcador ${MARCADOR}`);
-  gravar("index.html", index.replace(MARCADOR, () => secaoInicial(config, edicoes)));
+  gravar("index.html", index.replace(MARCADOR, () => secaoInicial(config, edicoes, raiz)));
 
   const renderizadas = edicoes.map((edicao) => ({ edicao, ...renderizar(edicao.corpo, raiz, { slugs: new Set(edicoes.map((e) => e.slug)) }) }));
   gravar("newsletter/index.html", hub(config, edicoes, raiz));

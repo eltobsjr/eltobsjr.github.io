@@ -98,6 +98,10 @@ Animações rodam num iframe isolado (`sandbox="allow-scripts"`, sem acesso à p
 
 HTML cru aparece como texto, de propósito. As categorias ficam em `newsletter.config.json`.
 
+### Página inicial
+
+A seção "Newsletter" da home mostra um carrossel com todas as publicações no ar, da mais recente para a mais antiga. É rolagem nativa com `scroll-snap` (funciona sem JavaScript); o `newsletter.js` liga os botões anterior e próxima e o contador ("1 a 3 de 5") só quando há mais cartões do que cabem na tela. Com uma publicação, o cartão ocupa a largura toda e os botões ficam escondidos. Sem publicações, a seção mostra só a mensagem "As primeiras publicações estão a caminho". Não há troca automática, de propósito.
+
 ## Segurança
 
 - **Painel:** escuta só em `127.0.0.1`, exige um token novo a cada execução e recusa outros endereços e origens. Feche o terminal quando terminar.

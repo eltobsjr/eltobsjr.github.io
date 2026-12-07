@@ -129,9 +129,35 @@ export function cartao(e, raiz, nivel = 3) {
       </article>`;
 }
 
+/* Carrossel da página inicial: todas as publicações, da mais recente para a mais antiga. Rolagem nativa com
+   scroll-snap (funciona sem JavaScript); o JS só liga os botões e o contador quando há mais do que cabe na tela. */
+function carrossel(edicoes, raiz) {
+  const n = edicoes.length;
+  const slides = edicoes.map((e, i) => `<article class="ed nl-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} de ${n}">
+          ${e.capa ? `<div class="ed-capa">${capa(e, raiz)}</div>` : ""}
+          <div class="ed-corpo">
+            <span class="lugar">${esc(e.categoria)}</span>
+            <h3><a href="${e.url}">${esc(e.titulo)}</a></h3>
+            <p>${esc(e.descricao)}</p>
+            ${meta(e)}
+          </div>
+        </article>`).join("");
+  return `<div class="nl-carrossel rev" data-carrossel role="region" aria-roledescription="carrossel" aria-label="Publicações da newsletter">
+          <div class="nl-car-topo">
+            <h3 class="eyebrow"><i></i> ${n > 1 ? "Todas as publicações" : "Publicação"}</h3>
+            <div class="nl-car-ctrl" data-car-ctrl hidden>
+              <span class="nl-car-pos" data-car-pos aria-live="polite"></span>
+              <button type="button" class="nl-car-btn" data-car-ant aria-label="Publicação anterior">←</button>
+              <button type="button" class="nl-car-btn" data-car-prox aria-label="Próxima publicação">→</button>
+            </div>
+          </div>
+          <div class="nl-car-pista" data-car-pista tabindex="0" aria-label="Publicações, use as setas do teclado ou deslize para o lado">${slides}</div>
+          <a class="proj-link" href="/newsletter/">Ver todas as publicações →</a>
+        </div>`;
+}
+
 /* Seção da página inicial, injetada no marcador do index.html. */
-export function secaoInicial(config, edicoes) {
-  const ultimas = edicoes.slice(0, 3);
+export function secaoInicial(config, edicoes, raiz) {
   return `<section class="sec" id="newsletter" aria-labelledby="nl-titulo">
       <div class="wrap">
         <div class="nl-caixa rev">
@@ -143,10 +169,10 @@ export function secaoInicial(config, edicoes) {
           </div>
           <div class="nl-acao">
             ${formulario(config, "home")}
-            ${ultimas.length ? ultimas.map((e) => `<p class="nl-ultima"><small>${dataLonga(e.data)}</small><a href="${e.url}">${esc(e.titulo)}</a></p>`).join("") : '<p class="sub">As primeiras publicações estão a caminho.</p>'}
-            <a class="proj-link" href="/newsletter/">Ver todas as publicações →</a>
+            ${edicoes.length ? "" : '<p class="sub">As primeiras publicações estão a caminho.</p>'}
           </div>
         </div>
+        ${edicoes.length ? carrossel(edicoes, raiz) : ""}
       </div>
     </section>`;
 }

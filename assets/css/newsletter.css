@@ -253,3 +253,28 @@ pre.codigo:focus-visible { outline-offset: -3px; }
 .animacao-controles { display: inline-flex; gap: 8px; }
 .animacao-controles .btn { min-height: 36px; }
 @media print { .animacao-controles { display: none; } }
+
+/* ---------- carrossel de publicações na página inicial ---------- */
+.nl-carrossel { margin-top: 32px; }
+.nl-car-topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.nl-car-topo .eyebrow { margin: 0; }
+.nl-car-ctrl { display: flex; align-items: center; gap: 10px; }
+.nl-car-ctrl[hidden] { display: none; }
+.nl-car-pos { min-width: 7.5em; text-align: right; font-family: var(--mono); font-size: 12px; color: var(--ink-dim); }
+.nl-car-btn { width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 10px; font-size: 18px; color: var(--ink); transition: border-color .2s, opacity .2s; }
+.nl-car-btn:hover:not(:disabled) { border-color: var(--accent); }
+.nl-car-btn:disabled { opacity: .35; cursor: default; }
+.nl-car-pista { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: 4px 2px 16px; scrollbar-width: none; }
+.nl-car-pista::-webkit-scrollbar { display: none; }
+.nl-car-pista:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 4px; border-radius: 12px; }
+.nl-slide { flex: 0 0 min(400px, 86%); min-width: 0; scroll-snap-align: start; align-self: stretch; }
+.nl-slide .ed-corpo > p:not(.ed-meta) { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.nl-carrossel .proj-link { display: inline-block; margin-top: 4px; }
+@media (min-width: 760px) {
+  .nl-slide:only-child { flex-basis: 100%; grid-template-rows: none; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .nl-slide:only-child .ed-capa { min-height: 100%; }
+  .nl-slide:only-child .ed-capa img { height: 100%; aspect-ratio: auto; }
+  .nl-slide:only-child .ed-corpo { padding: 32px; align-content: center; }
+  .nl-slide:only-child h3 { font-size: 28px; }
+}
+@media print { .nl-car-ctrl { display: none; } }
