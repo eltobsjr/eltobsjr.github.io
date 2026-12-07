@@ -149,6 +149,7 @@ pre.codigo:focus-visible { outline-offset: -3px; }
 .prosa figure.foto { margin-inline: 0; }
 .prosa figure.foto img, .prosa .galeria img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
 .prosa img.midia { cursor: zoom-in; }
+.prosa a > img.midia { cursor: pointer; width: min(220px, 60%); height: auto; border-radius: 0; margin-inline: 0; display: block; }
 @media (min-width: 1000px) { .artigo-grade:not(.com-sumario) .prosa figure.foto-largo { margin-inline: -48px; } }
 .prosa figure.foto-esquerda, .prosa figure.foto-direita { width: min(46%, 340px); margin-top: .3em; }
 .prosa figure.foto-esquerda { float: left; margin-right: 24px; }

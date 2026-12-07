@@ -264,7 +264,7 @@
   });
 
   /* foto ampliada: clique ou Enter abre; Esc ou clique fecha e o foco volta à foto */
-  const fotos = $$("[data-prosa] img.midia");
+  const fotos = $$("[data-prosa] img.midia").filter((i) => !i.closest("a"));
   const ampliar = (img) => {
     const d = document.createElement("dialog"), legenda = document.createElement("p");
     d.className = "ampliada";
