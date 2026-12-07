@@ -15,7 +15,7 @@ function csp(config) {
     "font-src https://fonts.gstatic.com",
     "img-src 'self' https: data:",
     "media-src 'self' https:",
-    "frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com",
+    "frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com",
     `connect-src 'self'${endpoint}`,
     "object-src 'none'",
     "base-uri 'self'",

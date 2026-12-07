@@ -21,7 +21,7 @@ async function subir(t) {
   servidor.on("request", criarPainel({ db, config, midia: midiaFalsa, token: TOKEN, porta, publicar: async () => { deploys++; }, raiz: RAIZ }));
   t.after(() => servidor.close());
   const pedir = (metodo, caminho, { corpo, headers = {}, token = TOKEN } = {}) => new Promise((ok, falha) => {
-    const r = request({ host: "127.0.0.1", port: porta, method: metodo, path: caminho, headers: { "x-painel-token": token, "content-type": "application/json", ...headers } }, (res) => { let d = ""; res.on("data", (p) => { d += p; }); res.on("end", () => ok({ status: res.statusCode, corpo: d, json: () => JSON.parse(d) })); });
+    const r = request({ host: "127.0.0.1", port: porta, method: metodo, path: caminho, headers: { "x-painel-token": token, "content-type": "application/json", ...headers } }, (res) => { let d = ""; res.on("data", (p) => { d += p; }); res.on("end", () => ok({ status: res.statusCode, headers: res.headers, corpo: d, json: () => JSON.parse(d) })); });
     r.on("error", falha); r.end(corpo && JSON.stringify(corpo));
   });
   return { db, pedir, porta, deploys: () => deploys };
@@ -144,4 +144,19 @@ test("pré-visualização da página: usa o modelo do site e não grava nada", a
   assert.equal((await pedir("POST", "/api/pagina", { corpo: { ...texto, titulo: "" } })).status, 400);
   assert.equal((await pedir("POST", "/api/pagina", { corpo: { ...texto, corpo: "[a](pub:sumiu)" } })).status, 400);
   assert.equal((await pedir("POST", "/api/pagina", { corpo: texto, token: "errado" })).status, 401);
+});
+
+test("animações: lista no painel e serve na prévia com CSP sem rede e isolada", async (t) => {
+  const { pedir } = await subir(t);
+  assert.ok((await pedir("GET", "/api/animacoes")).json().includes("exemplo-basico"));
+  assert.equal((await pedir("GET", "/api/animacoes", { token: "errado" })).status, 401);
+  const anim = await pedir("GET", "/animacoes/exemplo-basico.html");
+  assert.equal(anim.status, 200);
+  assert.match(anim.headers["content-security-policy"], /default-src 'none'.*script-src 'unsafe-inline'.*sandbox allow-scripts/);
+  assert.match(anim.corpo, /^<meta http-equiv="Content-Security-Policy"|<head><meta http-equiv="Content-Security-Policy"/);
+  assert.equal((await pedir("GET", "/animacoes/nao-existe.html")).status, 404);
+  assert.equal((await pedir("GET", "/animacoes/..%2f.env")).status, 404);
+  const previa = (await pedir("POST", "/api/previa", { corpo: { corpo: '![Exemplo](anim:exemplo-basico#4x3 "Legenda")' } })).json();
+  assert.match(previa.html, /<iframe class="animacao-quadro" src="\/animacoes\/exemplo-basico\.html"[^>]*sandbox="allow-scripts"/);
+  assert.equal((await pedir("POST", "/api/previa", { corpo: { corpo: "![Exemplo](anim:nao-existe)" } })).status, 400);
 });

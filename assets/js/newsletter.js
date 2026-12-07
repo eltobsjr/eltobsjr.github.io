@@ -142,6 +142,15 @@
     });
   }
 
+  /* ---------- animações: reiniciar recarrega o iframe; tela cheia usa a API do navegador ---------- */
+  for (const figura of $$("figure.animacao")) {
+    const quadro = $("iframe", figura);
+    $("[data-anim-reiniciar]", figura)?.addEventListener("click", () => { quadro.src = quadro.src; });
+    const cheia = $("[data-anim-tela-cheia]", figura);
+    if (cheia && !quadro.requestFullscreen) cheia.hidden = true;
+    cheia?.addEventListener("click", () => quadro.requestFullscreen?.());
+  }
+
   /* ---------- busca, filtros e paginação ---------- */
   const lista = $("[data-lista]");
   if (lista) {

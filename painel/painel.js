@@ -100,6 +100,14 @@
     if (op.value) envolver("[", `](pub:${op.value})`, limpar(op.textContent, /[[\]]/g));
     e.target.value = "";
   };
+  /* animações da pasta animacoes/: a lista vem do servidor; inserir já deixa a descrição e a legenda para trocar */
+  tentar(async () => {
+    $("#anim").append(...(await api("animacoes")).map((n) => el("option", { value: n, textContent: n })));
+  })();
+  $("#anim").onchange = (e) => {
+    if (e.target.value) inserir(`![Descreva o que a animação mostra](anim:${e.target.value}#16x9 "Legenda da animação")`);
+    e.target.value = "";
+  };
   $("#video").onclick = () => {
     const url = prompt("Link do vídeo no YouTube:", "https://youtu.be/");
     if (!url) return;

@@ -174,3 +174,27 @@ test("hub com uma só edição não repete o cartão em 'Todas as edições'", a
   const duas = hub(config, [ed("a"), ed("b")], RAIZ);
   assert.match(duas, /Todas as edições/);
 });
+
+test("animação: iframe isolado no texto, arquivo copiado com CSP sem rede e CSP da página libera o iframe", async (t) => {
+  const { ler } = await gerar(t, [{ corpo: '## Um\n\n![Passos do ciclo](anim:exemplo-basico#4x3 "Os quatro passos")\n' }]);
+  const pagina = ler("newsletter/um/index.html");
+  assert.match(pagina, /<figure class="animacao">[\s\S]*animacao-4x3[\s\S]*<iframe class="animacao-quadro" src="\/animacoes\/exemplo-basico\.html" title="Passos do ciclo" sandbox="allow-scripts"/);
+  assert.doesNotMatch(pagina, /allow-same-origin/);
+  assert.match(pagina, /data-anim-reiniciar/);
+  assert.match(pagina, /frame-src 'self'/);
+  const anim = ler("animacoes/exemplo-basico.html");
+  assert.match(anim, /<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'/);
+  assert.doesNotMatch(anim, /connect-src/);
+});
+
+test("animação: nome, proporção e arquivo ausente quebram em vez de gerar iframe quebrado", () => {
+  assert.throws(() => renderizar("![d](anim:nao-existe)", RAIZ), /animação não encontrada/);
+  assert.throws(() => renderizar("![d](anim:exemplo-basico#2x1)", RAIZ), /proporção de animação inválida/);
+  assert.throws(() => renderizar("![d](anim:../segredo)", RAIZ), /nome de animação inválido/);
+  assert.match(renderizar("![d](anim:exemplo-basico)", RAIZ).html, /animacao-16x9/);
+});
+
+test("sem animação citada, nada é copiado para o site", async (t) => {
+  const { saida } = await gerar(t, [{}]);
+  assert.equal(existsSync(join(saida, "animacoes")), false);
+});

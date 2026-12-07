@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exemplo de animação</title>
+<style>
+  /* Modelo: um arquivo só, sem rede. Cores e fonte ficam aqui dentro. */
+  :root { --fundo: #f6f4ef; --tinta: #14213d; --destaque: #136b63; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; background: var(--fundo); color: var(--tinta); font: 600 clamp(14px, 3.2vw, 22px)/1.4 system-ui, sans-serif; }
+  .palco { display: grid; gap: 1.2em; justify-items: center; }
+  .passos { display: flex; gap: .8em; }
+  .passo { padding: .6em 1em; border: 2px solid var(--tinta); border-radius: .6em; opacity: .35; transition: opacity .4s, background .4s, color .4s; }
+  .passo.ativo { opacity: 1; background: var(--destaque); border-color: var(--destaque); color: #fff; }
+  @media (prefers-reduced-motion: reduce) { .passo { transition: none; } }
+</style>
+</head>
+<body>
+<div class="palco">
+  <div class="passos" id="passos"><span class="passo">Contexto</span><span class="passo">Especificação</span><span class="passo">Memória</span><span class="passo">Verificação</span></div>
+  <div id="legenda">Passo 1 de 4</div>
+</div>
+<script>
+  const passos = [...document.querySelectorAll(".passo")], legenda = document.getElementById("legenda");
+  let i = 0;
+  function avancar() {
+    passos.forEach((p, n) => p.classList.toggle("ativo", n === i));
+    legenda.textContent = "Passo " + (i + 1) + " de " + passos.length;
+    i = (i + 1) % passos.length;
+  }
+  avancar();
+  setInterval(avancar, 1400);
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Critérios de uma spec</title>
+<style>
+  :root { --fundo:#f6f4ef; --cartao:#e3ecf3; --tinta:#14213d; --suave:#46536a; --linha:#ded9cc; --verde:#136b63; --ambar:#f2a541; --vermelho:#c64545; --menta:#6fd6c6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; }
+  body { background:var(--fundo); color:var(--tinta); font:500 clamp(13px,2.5vw,20px)/1.45 "Space Grotesk",system-ui,sans-serif; display:grid; place-items:center; padding:3vmin; overflow:hidden; }
+  .mono { font-family:"JetBrains Mono",ui-monospace,monospace; }
+  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
+
+  .palco { width:100%; max-width:900px; display:grid; gap:3vmin; }
+  .spec { background:var(--cartao); border-radius:16px; padding:3vmin 3.4vmin; }
+  .spec h1 { font-size:1em; margin-bottom:1.4vmin; }
+  .crit { display:grid; grid-template-columns:1fr auto; gap:2vmin; align-items:center; padding:1.6vmin 0; border-top:1.5px solid var(--linha); }
+  .crit span:first-child { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:.82em; }
+  .st { padding:.2em .9em; border-radius:999px; font-size:.78em; font-weight:700; transition:background .35s, color .35s; background:#fff; color:var(--suave); }
+  .st.feito { background:var(--ambar); color:var(--tinta); }
+  .st.ok { background:var(--verde); color:#fff; }
+  .term { background:var(--tinta); color:#f6f4ef; border-radius:14px; padding:2.4vmin 3vmin; min-height:7.2em; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:.78em; line-height:1.7; }
+  .term .v { color:var(--menta); }
+  .nota { font-size:.9em; color:var(--suave); min-height:1.5em; }
+</style></head><body>
+<div class="palco">
+  <div class="spec"><h1>SPEC.md · Caderno de Bancada</h1><div id="criterios"></div></div>
+  <div class="term" id="term" aria-hidden="true"></div>
+  <div class="nota" id="nota" aria-live="polite"></div>
+</div>
+<script>
+
+  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+  const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const C = ["resumo g → n=3, média 9,81, s 0,02", "unidade diferente → recusa, código ≠ 0", "só 1 medida → “preciso de n ≥ 2”"];
+  const box = document.getElementById("criterios"), term = document.getElementById("term"), nota = document.getElementById("nota");
+  const sts = C.map((t) => { const r = document.createElement("div"); r.className = "crit"; r.innerHTML = "<span></span><span class='st'></span>"; r.firstChild.textContent = t; box.appendChild(r); return r.lastChild; });
+  const marcar = (i, k) => { sts[i].className = "st" + (k === "f" ? " feito" : k === "v" ? " ok" : ""); sts[i].textContent = k === "f" ? "feito" : k === "v" ? "verificado ✓" : "pendente"; };
+  const linha = (h) => { const d = document.createElement("div"); d.innerHTML = h; term.appendChild(d); };
+  (async () => {
+    if (parado) { C.forEach((_, i) => marcar(i, "v")); nota.textContent = "O status de cada critério mostra, a qualquer hora, o que falta."; return; }
+    for (;;) {
+      term.innerHTML = ""; nota.textContent = ""; C.forEach((_, i) => marcar(i, "p")); await dormir(1000);
+      for (let i = 0; i < C.length; i++) {
+        linha("● agente implementa o critério " + (i + 1)); await dormir(900); marcar(i, "f"); await dormir(600);
+        linha("$ bash conferir.sh  <span class='v'>→ caso " + (i + 1) + " OK</span>"); await dormir(800); marcar(i, "v"); await dormir(500);
+      }
+      nota.textContent = "O status de cada critério mostra, a qualquer hora, o que falta."; await dormir(6000);
+    }
+  })();
+</script></body></html>

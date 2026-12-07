@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>O texto parecia certo, o número não</title>
+<style>
+  :root { --fundo:#f6f4ef; --cartao:#e3ecf3; --tinta:#14213d; --suave:#46536a; --linha:#ded9cc; --verde:#136b63; --ambar:#f2a541; --vermelho:#c64545; --menta:#6fd6c6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; }
+  body { background:var(--fundo); color:var(--tinta); font:500 clamp(13px,2.5vw,20px)/1.45 "Space Grotesk",system-ui,sans-serif; display:grid; place-items:center; padding:3vmin; overflow:hidden; }
+  .mono { font-family:"JetBrains Mono",ui-monospace,monospace; }
+  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
+
+  .palco { width:100%; max-width:900px; display:grid; gap:3vmin; }
+  .fala { justify-self:start; max-width:80%; padding:1.8vmin 3vmin; border-radius:18px 18px 18px 4px; background:var(--cartao); font-size:1.15em; min-height:2.6em; opacity:0; transition:opacity .35s; }
+  .tabela { display:grid; grid-template-columns:1.3fr 1fr 1.3fr auto; gap:0 2vmin; align-items:stretch; opacity:0; transition:opacity .35s; }
+  .tabela > * { padding:1.6vmin 0; border-top:1.5px solid var(--linha); display:flex; align-items:center; }
+  .cab { font-size:.7em; color:var(--suave); }
+  .num { font:600 1.5em "JetBrains Mono",ui-monospace,monospace; }
+  .conta { font:.8em "JetBrains Mono",ui-monospace,monospace; color:var(--suave); }
+  .selo { min-width:5.6em; text-align:center; padding:.1em .6em; border:3px solid; border-radius:10px; font-weight:700; font-size:.8em; opacity:0; transition:opacity .25s; }
+  .selo.vermelho { color:var(--vermelho); border-color:var(--vermelho); } .selo.verde { color:var(--verde); border-color:var(--verde); } .selo.on { opacity:1; }
+  .nota { font-size:1.05em; min-height:2.6em; }
+</style></head><body>
+<div class="palco">
+  <div class="fala" id="fala"></div>
+  <div class="tabela" id="tabela">
+    <div class="cab"></div><div class="cab">saída do programa</div><div class="cab">conta de cabeça</div><div class="cab"></div>
+    <div>s (desvio amostral)</div><div class="num" id="n0"></div><div class="conta">√(0,0008/2) = 0,02</div><div class="selo" id="s0"></div>
+    <div>u = s/√n</div><div class="num" id="n1"></div><div class="conta">0,02/√3 ≈ 0,0115</div><div class="selo" id="s1"></div>
+  </div>
+  <div class="nota" id="nota" aria-live="polite"></div>
+</div>
+<script>
+
+  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+  const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const $ = (id) => document.getElementById(id);
+  const selo = (i, ok) => { const s = $("s" + i); s.className = "selo on " + (ok ? "verde" : "vermelho"); s.textContent = ok ? "OK" : "FALHOU"; };
+  const limpar = () => { $("fala").style.opacity = 0; $("tabela").style.opacity = 0; $("nota").textContent = ""; [0, 1].forEach((i) => $("s" + i).className = "selo"); };
+  (async () => {
+    if (parado) { $("fala").style.opacity = 1; $("fala").textContent = "“Corrigi: agora divido por n − 1.”"; $("tabela").style.opacity = 1; $("n0").textContent = "0,02"; $("n1").textContent = "0,0115"; selo(0, true); selo(1, true); $("nota").textContent = "Quem confere o número é quem assina o trabalho."; return; }
+    for (;;) {
+      limpar(); await dormir(500);
+      $("fala").textContent = "“Testei. Tudo certo.”"; $("fala").style.opacity = 1; await dormir(1400);
+      $("n0").textContent = "0,0163"; $("n1").textContent = "0,0094"; $("tabela").style.opacity = 1; await dormir(1400);
+      selo(0, false); await dormir(400); selo(1, false);
+      $("nota").textContent = "O texto parecia certo. O número não: o agente dividiu por n, e não por n − 1."; await dormir(4200);
+      $("fala").textContent = "“Corrigi: agora divido por n − 1.”"; $("n0").textContent = "0,02"; $("n1").textContent = "0,0115"; await dormir(900);
+      selo(0, true); await dormir(400); selo(1, true);
+      $("nota").textContent = "Quem confere o número é quem assina o trabalho."; await dormir(7000);
+    }
+  })();
+</script></body></html>

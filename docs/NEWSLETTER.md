@@ -87,11 +87,14 @@ Depois faça commit e push na `main`. Em **Settings → Pages**, a fonte deve se
 | Áudio | `.mp3` enviado: `![título](audio.mp3)` vira player |
 | Anexo PDF | `[Baixar PDF: nome](arquivo.pdf)` (botão **Anexo**) |
 | QR code | `![legenda](qr:https://...)` |
+| Animação em HTML | arquivo autocontido em `animacoes/<nome>.html` (versionado no git, veja `animacoes/exemplo-basico.html`) e `![o que a animação mostra](anim:nome#16x9 "Legenda")` sozinha no parágrafo; proporções `16x9`, `4x3`, `1x1` e `21x9`. Seletor **Animação…** do painel |
 | Referência | `texto[^1]` e no fim `[^1]: [fonte](https://...)` |
 | Código com destaque | blocos ```` ```linguagem ```` |
 | Tabela, listas, linha divisória (`---`) | Markdown comum |
 
 Capa: além da imagem e da descrição, o campo "Legenda e crédito da capa" (`capaLegenda` no arquivo da IA) aparece abaixo dela. Arquivos enviados têm até 30 MB; fotos são reduzidas para 1600 px em WebP no painel. Na página, clicar numa foto a amplia, e a impressão sai limpa, só com o texto.
+
+Animações rodam num iframe isolado (`sandbox="allow-scripts"`, sem acesso à página, aos cookies ou ao token do painel) e numa CSP sem rede: o script, o estilo e as imagens (`data:`) precisam estar dentro do próprio arquivo, e só fontes do Google são aceitas. O build copia apenas as animações citadas em textos publicados e recusa nome inexistente. Respeite `prefers-reduced-motion`, como em `exemplo-basico.html`.
 
 HTML cru aparece como texto, de propósito. As categorias ficam em `newsletter.config.json`.
 

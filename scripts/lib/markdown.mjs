@@ -7,6 +7,7 @@ import svgQR from "qrcode/lib/renderer/svg-tag.js";
 import hljs from "highlight.js/lib/common";
 import { imageSize } from "image-size";
 import { esc, slugificar } from "./util.mjs";
+import { NOME, PROPORCOES, caminhoAnimacao } from "./animacoes.mjs";
 
 const YOUTUBE = /^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})(?:[&?].*)?$/;
 
@@ -49,7 +50,7 @@ export function renderizar(corpo, raiz, { slugs = new Set() } = {}) {
     estado.tokens.forEach((t, i) => {
       if (t.type !== "paragraph_open") return;
       const filhos = estado.tokens[i + 1].children;
-      const fotos = filhos.filter((c) => c.type === "image" && !/^(qr:|https:\/\/(www\.)?(youtube\.com|youtu\.be))/.test(c.attrGet("src")));
+      const fotos = filhos.filter((c) => c.type === "image" && !/^(qr:|anim:|https:\/\/(www\.)?(youtube\.com|youtu\.be))/.test(c.attrGet("src")));
       if (!fotos.length || fotos.length !== filhos.filter((c) => c.type === "image").length || !so(filhos, ["image", "softbreak"])) return;
       const fim = estado.tokens[i + 2];
       if (fotos.length === 1) {
@@ -60,6 +61,19 @@ export function renderizar(corpo, raiz, { slugs = new Set() } = {}) {
         fotos.forEach((f) => { f.attrSet("src", f.attrGet("src").split("#")[0]); f.meta = { figura: "galeria" }; });
         t.tag = fim.tag = "div"; t.attrSet("class", "galeria");
       }
+    });
+  });
+
+  /* animação sozinha no parágrafo vira figura com legenda e controles */
+  md.core.ruler.push("animacoes", (estado) => {
+    estado.tokens.forEach((t, i) => {
+      if (t.type !== "paragraph_open") return;
+      const filhos = estado.tokens[i + 1].children;
+      const imagens = filhos.filter((c) => c.type === "image");
+      if (imagens.length !== 1 || !imagens[0].attrGet("src").startsWith("anim:") || !so(filhos, ["image"])) return;
+      imagens[0].meta = { figura: "animacao" };
+      t.tag = estado.tokens[i + 2].tag = "figure";
+      t.attrSet("class", "animacao");
     });
   });
 
@@ -100,6 +114,7 @@ export function renderizar(corpo, raiz, { slugs = new Set() } = {}) {
     const src = t.attrGet("src");
     const alt = self.renderInlineAsText(t.children, opcoes, env);
     if (src.startsWith("qr:")) return qr(src.slice(3), alt);
+    if (src.startsWith("anim:")) return animacao(raiz, src.slice(5), alt, t.attrGet("title"), t.meta?.figura === "animacao");
     const yt = YOUTUBE.exec(src);
     if (yt) return `<span class="midia midia-video"><iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="${esc(alt || "Vídeo")}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></span>`;
     if (/\.(mp4|webm)$/i.test(src)) return `<video class="midia" src="${esc(src)}" controls preload="metadata" playsinline aria-label="${esc(alt)}"></video>`;
@@ -116,6 +131,18 @@ export function renderizar(corpo, raiz, { slugs = new Set() } = {}) {
   const env = {};
   const tokens = md.parse(corpo, env);
   return { html: md.renderer.render(tokens, md.options, env), sumario, texto: textoPuro(tokens) };
+}
+
+/* ![descrição](anim:nome#16x9 "legenda"): iframe isolado; o build confere o arquivo e copia para o site */
+function animacao(raiz, ref, alt, legenda, figura) {
+  const [nome, proporcao = "16x9"] = ref.split("#");
+  if (!NOME.test(nome)) throw new Error(`nome de animação inválido: ${nome}`);
+  if (!PROPORCOES.has(proporcao)) throw new Error(`proporção de animação inválida: ${proporcao} (use ${[...PROPORCOES].join(", ")})`);
+  if (raiz && !existsSync(caminhoAnimacao(raiz, nome))) throw new Error(`animação não encontrada: animacoes/${nome}.html`);
+  const quadro = `<iframe class="animacao-quadro" src="/animacoes/${nome}.html" title="${esc(alt || "Animação")}" sandbox="allow-scripts" referrerpolicy="no-referrer" loading="lazy" allowfullscreen></iframe>`;
+  if (!figura) return quadro;
+  const controles = `<span class="animacao-controles"><button type="button" class="btn btn-fino" data-anim-reiniciar>Reiniciar</button><button type="button" class="btn btn-fino" data-anim-tela-cheia>Tela cheia</button></span>`;
+  return `<span class="animacao-proporcao animacao-${proporcao}">${quadro}</span><figcaption>${legenda ? esc(legenda) : ""}${controles}</figcaption>`;
 }
 
 /* QR gerado no build a partir do link: ![legenda](qr:https://...) */

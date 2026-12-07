@@ -7,6 +7,7 @@ import { lerEdicoes, MIDIA } from "./lib/conteudo.mjs";
 import { conectar } from "./lib/db.mjs";
 import { criarMidia } from "./lib/midia.mjs";
 import { renderizar } from "./lib/markdown.mjs";
+import { animacoesCitadas, lerAnimacao } from "./lib/animacoes.mjs";
 import { artigo, hub, privacidade, secaoInicial } from "./lib/templates.mjs";
 import { rss, sitemap } from "./lib/feeds.mjs";
 
@@ -29,6 +30,9 @@ export async function construir({ raiz = RAIZ, saida = join(raiz, "_site"), banc
   cpSync(join(raiz, "assets"), join(saida, "assets"), { recursive: true });
 
   for (const [chave, origem] of baixadas) { mkdirSync(join(saida, "midia"), { recursive: true }); copyFileSync(origem, join(saida, "midia", chave)); }
+
+  /* animações citadas nos textos: copiadas com a CSP sem rede; arquivo ausente quebra o build */
+  for (const nome of new Set(edicoes.flatMap((e) => animacoesCitadas(e.corpo)))) gravar(`animacoes/${nome}.html`, lerAnimacao(raiz, nome));
 
   const index = readFileSync(join(raiz, "index.html"), "utf8");
   if (!index.includes(MARCADOR)) throw new Error(`index.html sem o marcador ${MARCADOR}`);

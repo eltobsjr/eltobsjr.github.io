@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>O Ciclo CEMV</title>
+<style>
+  :root { --fundo:#f6f4ef; --cartao:#e3ecf3; --tinta:#14213d; --suave:#46536a; --linha:#ded9cc; --verde:#136b63; --ambar:#f2a541; --vermelho:#c64545; --menta:#6fd6c6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; }
+  body { background:var(--fundo); color:var(--tinta); font:500 clamp(13px,2.5vw,20px)/1.45 "Space Grotesk",system-ui,sans-serif; display:grid; place-items:center; padding:3vmin; overflow:hidden; }
+  .mono { font-family:"JetBrains Mono",ui-monospace,monospace; }
+  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
+
+  .palco { width:100%; max-width:900px; display:grid; gap:4vmin; }
+  .trilha { display:grid; grid-template-columns:repeat(5,1fr); gap:1.2vmin; }
+  .no { border:2px solid var(--tinta); border-radius:14px; padding:2.4vmin 1vmin; text-align:center; opacity:.4; transition:opacity .35s, transform .35s, background .35s, color .35s; }
+  .no b { display:block; font-size:1.7em; line-height:1; margin-bottom:.3em; }
+  .no small { font-size:.72em; }
+  .no.ativo { opacity:1; transform:translateY(-6px); background:var(--verde); border-color:var(--verde); color:#fff; }
+  .no.agente { border-style:dashed; }
+  .no.agente.ativo { background:var(--tinta); border-color:var(--tinta); }
+  .fala { min-height:3.2em; padding:2.2vmin 3vmin; border-radius:14px; background:var(--cartao); font-size:1.1em; }
+  .volta { text-align:center; font-size:.8em; color:var(--suave); }
+</style></head><body>
+<div class="palco">
+  <div class="trilha" id="trilha"></div>
+  <div class="fala" id="fala" aria-live="polite"></div>
+  <div class="volta">A próxima sessão volta ao Contexto e começa do que ficou registrado.</div>
+</div>
+<script>
+
+  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+  const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const passos = [
+    ["C", "Contexto", "O agente lê o estado do projeto, as pendências e a próxima ação.", false],
+    ["E", "Especificação", "Objetivo e critérios de aceitação, cada critério com a sua verificação.", false],
+    ["▶", "Agente", "Implementa, e eu leio cada comando antes de aprovar.", true],
+    ["M", "Memória", "A decisão e cada erro ficam anotados para a próxima sessão.", false],
+    ["V", "Verificação", "Um comando que eu aprovei roda e a prova fica guardada.", false]
+  ];
+  const trilha = document.getElementById("trilha"), fala = document.getElementById("fala");
+  const nos = passos.map(([l, n, , ag]) => { const d = document.createElement("div"); d.className = "no" + (ag ? " agente" : ""); d.innerHTML = "<b>" + l + "</b><small>" + n + "</small>"; trilha.appendChild(d); return d; });
+  const mostrar = (i) => { nos.forEach((n, k) => n.classList.toggle("ativo", k === i)); fala.textContent = passos[i][2]; };
+  (async () => {
+    if (parado) { nos.forEach((n) => n.classList.add("ativo")); fala.textContent = "Contexto, Especificação, Agente, Memória e Verificação, e de volta ao Contexto."; return; }
+    for (;;) for (let i = 0; i < passos.length; i++) { mostrar(i); await dormir(2600); }
+  })();
+</script></body></html>

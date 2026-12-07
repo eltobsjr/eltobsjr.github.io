@@ -13,10 +13,11 @@ import { conectar, listarPublicacoes, obterPublicacao, salvarPublicacao } from "
 import { renderizar } from "../scripts/lib/markdown.mjs";
 import { criarMidia } from "../scripts/lib/midia.mjs";
 import { artigo } from "../scripts/lib/templates.mjs";
+import { CSP_ANIMACAO, NOME, lerAnimacao, listarAnimacoes } from "../scripts/lib/animacoes.mjs";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".mp3": "audio/mpeg", ".pdf": "application/pdf", ".webm": "video/webm", ".svg": "image/svg+xml", ".mp4": "video/mp4" };
-const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src https://www.youtube-nocookie.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'";
+const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; frame-src 'self' https://www.youtube-nocookie.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'";
 
 export const publicarSite = () => promisify(execFile)("gh", ["workflow", "run", "static.yml", "--ref", "main"], { cwd: RAIZ, timeout: 30000 });
 
@@ -64,6 +65,7 @@ export function criarPainel({ db, config, midia, token, porta, publicar = public
 
   const rotas = [
     ["GET", /^estado$/, () => ({ categorias: config.categorias, upload: midia.podeEnviar })],
+    ["GET", /^animacoes$/, () => listarAnimacoes(raiz)],
     ["GET", /^publicacoes$/, () => db.query(`select p.id, p.slug, p.titulo, p.status, to_char(p.data, 'YYYY-MM-DD') as data,
         (select count(*)::int from curtidas c where c.publicacao_id = p.id) as curtidas,
         (select count(*)::int from comentarios c where c.publicacao_id = p.id and c.status = 'pendente') as pendentes
@@ -109,7 +111,7 @@ export function criarPainel({ db, config, midia, token, porta, publicar = public
   ];
 
   return async (req, res) => {
-    const enviar = (status, tipo, dados) => res.writeHead(status, { "Content-Type": tipo, "Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store" }).end(dados);
+    const enviar = (status, tipo, dados, politica = CSP) => res.writeHead(status, { "Content-Type": tipo, "Content-Security-Policy": politica, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store" }).end(dados);
     try {
       /* só atende quem chamou pelo endereço local: bloqueia DNS rebinding */
       if (!hosts.includes(req.headers.host)) falhar(403, "host recusado");
@@ -125,6 +127,10 @@ export function criarPainel({ db, config, midia, token, porta, publicar = public
         falhar(404, "rota desconhecida");
       }
       if (req.method !== "GET") falhar(405, "método não permitido");
+      /* animação da prévia: mesma CSP do site, sem rede, e isolada como no iframe */
+      const animacaoPedida = /^\/animacoes\/([a-z0-9][a-z0-9-]*)\.html$/.exec(caminho);
+      if (animacaoPedida && !listarAnimacoes(raiz).includes(animacaoPedida[1])) falhar(404, "animação não encontrada");
+      if (animacaoPedida && NOME.test(animacaoPedida[1])) return enviar(200, "text/html; charset=utf-8", lerAnimacao(raiz, animacaoPedida[1]), `${CSP_ANIMACAO}; sandbox allow-scripts`);
       const paginaPedida = /^\/previa\/([\w-]{16})$/.exec(caminho);
       if (paginaPedida) return enviar(paginas.has(paginaPedida[1]) ? 200 : 404, "text/html; charset=utf-8", paginas.get(paginaPedida[1]) || "pré-visualização expirada: gere de novo pelo painel");
       const midiaPedida = /^\/midia\/([a-z0-9][a-z0-9._-]*)$/.exec(caminho);
