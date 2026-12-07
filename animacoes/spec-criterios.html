@@ -38,9 +38,10 @@ const robo=(x,y)=>{const g=E("g",{class:"t"});g.style.transition="transform .8s 
   const ir=(a,b)=>{g.style.transform="translate("+a+"px,"+b+"px)";};ir(x,y);return {g,ir};};
 const ponta=(id,cor)=>{const d=E("defs");const m=E("marker",{id,markerUnits:"userSpaceOnUse",markerWidth:20,markerHeight:20,refX:15,refY:10,orient:"auto"},d);E("path",{d:"M0,1 L18,10 L0,19z",style:"fill:"+cor},m);};
 
-const C=["resumo g → n=3, média 9,81, s 0,02","unidade diferente → recusa, código ≠ 0","só 1 medida → “preciso de n ≥ 2”"];
+const C=["POST /ordens → 201, status “aberta”","sem cliente → 400 “cliente obrigatório”","sem permissão → 403"];
 E("rect",{x:20,y:20,width:920,height:330,rx:22,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"});
-T(52,70,"SPEC.md · Caderno de Bancada",{c:"m",t:24,s:"fill:var(--acento)"});
+T(52,70,"features/abrir-ordem.md",{c:"m",t:24,s:"fill:var(--acento)"});
+T(908,68,"objetivo: abrir uma ordem de serviço",{a:"end",t:20,c:"suave"});
 const Y=[148,226,304];
 const pil=Y.map((y,i)=>{E("line",{x1:40,y1:y-40,x2:920,y2:y-40,style:"stroke:var(--linha);stroke-width:1.5"});T(104,y+8,C[i],{c:"m",t:23});
   const g=G(svg);const r=E("rect",{x:700,y:y-23,width:212,height:46,rx:23,class:"t",style:"fill:transparent;stroke:var(--linha);stroke-width:2.5"},g);const t=T(806,y+8,"pendente",{a:"middle",t:22,c:"t",s:"fill:var(--suave)"},g);mostrar(g);return {g,r,t};});
@@ -57,7 +58,7 @@ rodar(async()=>{
   for(let i=0;i<3;i++)await marcar(i,"p");barra.style.transform="scaleX(.001)";barra.style.fill="var(--acento)";cont.textContent="0/3";legenda.textContent="";l1.textContent=l2.textContent="";bot.ir(60,Y[0]-4);await dormir(1000);
   for(let i=0;i<3;i++){bot.ir(60,Y[i]-4);l1.textContent=l2.textContent="";await dormir(700);
     await digitar(l1,"● agente implementa o critério "+(i+1));await marcar(i,"f");await dormir(300);
-    await digitar(l2,"$ bash conferir.sh   → caso "+(i+1)+" OK");await dormir(250);await marcar(i,"v");faiscas(806,Y[i],"var(--ok)");
+    await digitar(l2,"$ npm test   → critério "+(i+1)+" OK");await dormir(250);await marcar(i,"v");faiscas(806,Y[i],"var(--ok)");
     barra.style.transform="scaleX("+((i+1)/3)+")";cont.textContent=(i+1)+"/3";if(i===2)barra.style.fill="var(--ok)";await dormir(900);}
   legenda.textContent="O status de cada critério mostra, a qualquer hora, o que falta.";await dormir(6500);
 });

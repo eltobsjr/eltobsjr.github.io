@@ -62,14 +62,14 @@ const cenas=[
  async()=>{const c=G(cena);E("rect",{x:170,y:300,width:620,height:176,rx:16,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"},c);T(198,336,"SPEC.md",{c:"m",t:22,s:"fill:var(--acento)"},c);mostrar(c);
    const R=["critério 1 → comando","critério 2 → teste","critério 3 → passo manual"];for(let i=0;i<3;i++){const g=G(cena);E("circle",{cx:208,cy:371+i*38,r:9,style:"fill:none;stroke:var(--acento);stroke-width:3"},g);T(232,379+i*38,R[i],{c:"m",t:22},g);await entrar(g,520);}},
  async()=>{const c=term(cena,300,132);mostrar(c);const l1=T(198,342,"",{c:"m",t:22},cena),l2=T(198,380,"",{c:"m",t:22},cena);
-   await digitar(l1,"$ editar bancada.py");await digitar(l2,"$ rodar os 3 casos");
+   await digitar(l1,"$ editar src/ordens.js");await digitar(l2,"$ npm test");
    const p=pilula(cena,330,440,300,"? pede permissão","var(--aviso)");await entrar(p.g,1100);
    p.t.textContent="eu aprovo ✓";p.t.style.fill=p.r.style.stroke="var(--ok)";p.g.style.transform="scale(1.12)";await dormir(160);p.g.style.transform="none";faiscas(480,462,"var(--ok)");},
  async()=>{const c=G(cena);E("rect",{x:170,y:300,width:620,height:132,rx:16,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"},c);E("line",{x1:210,y1:300,x2:210,y2:432,style:"stroke:var(--acento2);stroke-width:2;opacity:.7"},c);mostrar(c);
-   const l1=T(230,342,"",{c:"m",t:21},cena),l2=T(230,380,"",{c:"m",t:21},cena);await digitar(l1,"decisão 007 · dividir por n − 1");await digitar(l2,"erro · confundiu n com n − 1");
+   const l1=T(230,342,"",{c:"m",t:21},cena),l2=T(230,380,"",{c:"m",t:21},cena);await digitar(l1,"decisão · validar o cliente no servidor");await digitar(l2,"erro · esqueceu a checagem de permissão");
    const p=pilula(cena,270,444,420,"aprendizado proposto: eu aprovo","var(--acento2)");await entrar(p.g,700);faiscas(480,466,"var(--acento2)");},
- async()=>{const c=term(cena,300,132);mostrar(c);const l1=T(198,342,"",{c:"m",t:22},cena);await digitar(l1,"$ bash conferir.sh");
-   for(let i=0;i<3;i++){const g=G(cena);T(198+i*170,384,"caso "+(i+1)+" ✓",{c:"m",t:22,s:"fill:var(--ok)"},g);await entrar(g,420);}
+ async()=>{const c=term(cena,300,132);mostrar(c);const l1=T(198,342,"",{c:"m",t:22},cena);await digitar(l1,"$ npm test");
+   for(let i=0;i<3;i++){const g=G(cena);T(198+i*170,384,"teste "+(i+1)+" ✓",{c:"m",t:22,s:"fill:var(--ok)"},g);await entrar(g,420);}
    const s=G(cena);E("rect",{x:560,y:424,width:230,height:58,rx:12,style:"fill:none;stroke:var(--ok);stroke-width:5"},s);T(675,464,"VERIFICADO",{a:"middle",t:28,c:"b",s:"fill:var(--ok)"},s);carimbar(s,-7);faiscas(675,452,"var(--ok)");
    const p=T(190,466,"prova: resultado, data e commit",{t:20,c:"t suave"},cena);await entrar(p,200);}
 ];

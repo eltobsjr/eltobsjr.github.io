@@ -38,26 +38,27 @@ const robo=(x,y)=>{const g=E("g",{class:"t"});g.style.transition="transform .8s 
   const ir=(a,b)=>{g.style.transform="translate("+a+"px,"+b+"px)";};ir(x,y);return {g,ir};};
 const ponta=(id,cor)=>{const d=E("defs");const m=E("marker",{id,markerUnits:"userSpaceOnUse",markerWidth:20,markerHeight:20,refX:15,refY:10,orient:"auto"},d);E("path",{d:"M0,1 L18,10 L0,19z",style:"fill:"+cor},m);};
 
-const bolha=G(svg);E("path",{d:"M60 20 H470 a22 22 0 0 1 22 22 V64 a22 22 0 0 1 -22 22 H80 L52 108 L60 86 a22 22 0 0 1 -22 -22 V42 a22 22 0 0 1 22 -22z",style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"},bolha);
-const fala=T(264,64,"",{a:"middle",t:28},bolha);esconder(bolha,-14);
-const cab=G(svg);T(340,154,"saída do programa",{t:19,c:"suave"},cab);T(520,154,"conta de cabeça",{t:19,c:"suave"},cab);esconder(cab,-10);
-const L=[["s (desvio amostral)","0,0163","0,02","√(0,0008/2) = 0,02"],["u = s/√n","0,0094","0,0115","0,02/√3 ≈ 0,0115"]];
-const Y=[210,284];
-E("line",{x1:40,y1:168,x2:920,y2:168,style:"stroke:var(--linha);stroke-width:1.5"});
-const linhas=L.map(([nome,errado,certo,conta],i)=>{const y=Y[i];const g=G(svg);E("line",{x1:40,y1:y+36,x2:920,y2:y+36,style:"stroke:var(--linha);stroke-width:1.5"},g);
-  T(40,y+8,nome,{t:24},g);const v=T(340,y+12,errado,{c:"m b",t:36},g);T(520,y+8,conta,{c:"m suave",t:20},g);
-  const s=G(svg);const r=E("rect",{x:790,y:y-24,width:130,height:46,rx:10,style:"fill:none;stroke-width:4"},s),t=T(855,y+7,"",{a:"middle",t:22,c:"b"},s);esconder(g,-10);s.style.opacity=0;return {g,v,s,r,t,errado,certo};});
+const bolha=G(svg);E("path",{d:"M60 20 H600 a22 22 0 0 1 22 22 V64 a22 22 0 0 1 -22 22 H80 L52 108 L60 86 a22 22 0 0 1 -22 -22 V42 a22 22 0 0 1 22 -22z",style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"},bolha);
+const fala=T(330,64,"",{a:"middle",t:27},bolha);esconder(bolha,-14);
+const cab=G(svg);T(40,132,"$ npm test",{t:19,c:"m suave"},cab);T(520,132,"esperado",{t:19,c:"suave"},cab);T(650,132,"obtido",{t:19,c:"suave"},cab);esconder(cab,-10);
+const L=[["POST /ordens (com cliente)","201","201","201"],["POST /ordens (sem cliente)","400","201","400"],["POST /ordens (sem permissão)","403","200","403"]];
+const Y=[176,236,296];
+E("line",{x1:40,y1:146,x2:920,y2:146,style:"stroke:var(--linha);stroke-width:1.5"});
+const linhas=L.map(([nome,esp,errado,certo],i)=>{const y=Y[i];const g=G(svg);E("line",{x1:40,y1:y+30,x2:920,y2:y+30,style:"stroke:var(--linha);stroke-width:1.5"},g);
+  T(40,y+8,nome,{c:"m",t:21},g);T(520,y+10,esp,{c:"m b",t:30},g);const v=T(650,y+10,errado,{c:"m b",t:30},g);
+  const s=G(svg);const r=E("rect",{x:790,y:y-22,width:130,height:44,rx:10,style:"fill:none;stroke-width:4"},s),t=T(855,y+7,"",{a:"middle",t:21,c:"b"},s);esconder(g,-10);s.style.opacity=0;return {g,v,s,r,t,errado,certo};});
 const selar=(k,ok)=>{const l=linhas[k];l.r.style.stroke=l.t.style.fill=ok?"var(--ok)":"var(--erro)";l.t.textContent=ok?"OK":"FALHOU";carimbar(l.s,-5);faiscas(855,Y[k]-1,ok?"var(--ok)":"var(--erro)");};
-const fx=G(svg);const velho=T(300,396,"÷ n",{a:"middle",t:46,c:"m b"},fx);const risco=E("line",{x1:250,y1:386,x2:350,y2:386,style:"stroke:var(--erro);stroke-width:5;stroke-dasharray:120;stroke-dashoffset:120;transition:stroke-dashoffset .5s ease"},fx);
-T(480,396,"→",{a:"middle",t:40,c:"suave"},fx);const novo=T(660,396,"÷ (n − 1)",{a:"middle",t:46,c:"m b",s:"fill:var(--ok)"},fx);
-T(300,432,"o erro",{a:"middle",t:19,c:"suave"},fx);T(660,432,"a correção",{a:"middle",t:19,c:"suave"},fx);esconder(fx,14);novo.style.opacity=0;
-const legenda=T(480,496,"",{a:"middle",t:26});
+const fx=G(svg);E("rect",{x:40,y:352,width:880,height:100,rx:14,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"},fx);
+T(64,384,"- return criarOrdem(corpo);",{c:"m",t:20,s:"fill:var(--erro)"},fx);
+T(64,412,"+ if (!corpo.clienteId) return erro(400, 'cliente obrigatório');",{c:"m",t:20,s:"fill:var(--ok)"},fx);
+T(64,440,"+ exigir('ordens:criar');",{c:"m",t:20,s:"fill:var(--ok)"},fx);esconder(fx,14);
+const legenda=T(480,504,"",{a:"middle",t:25});
 rodar(async()=>{
-  esconder(bolha,-14);esconder(cab,-10);linhas.forEach((l)=>{esconder(l.g,-10);l.s.style.opacity=0;l.v.textContent=l.errado;});esconder(fx,14);risco.style.strokeDashoffset=120;novo.style.opacity=0;legenda.textContent="";await dormir(500);
+  esconder(bolha,-14);esconder(cab,-10);linhas.forEach((l)=>{esconder(l.g,-10);l.s.style.opacity=0;l.v.textContent=l.errado;l.v.style.fill="";});esconder(fx,14);legenda.textContent="";await dormir(500);
   fala.textContent="“Testei. Tudo certo.”";mostrar(bolha);await dormir(1400);mostrar(cab);for(const l of linhas){mostrar(l.g);await dormir(550);}await dormir(500);
-  selar(0,false);await dormir(450);selar(1,false);legenda.textContent="O texto parecia certo. O número não.";await dormir(2600);
-  mostrar(fx);await dormir(900);risco.style.strokeDashoffset=0;await dormir(700);novo.style.opacity=1;novo.style.transform="scale(1.15)";await dormir(250);novo.style.transform="none";legenda.textContent="O agente dividiu por n, e não por n − 1.";await dormir(3000);
-  fala.textContent="“Corrigi: agora divido por n − 1.”";linhas.forEach((l)=>{l.v.textContent=l.certo;l.v.style.fill="var(--ok)";});await dormir(1000);
-  selar(0,true);await dormir(450);selar(1,true);legenda.textContent="Quem confere o número é quem assina o trabalho.";await dormir(7000);linhas.forEach((l)=>{l.v.style.fill="";});
+  selar(0,true);await dormir(450);selar(1,false);await dormir(450);selar(2,false);legenda.textContent="O texto parecia certo. O teste não.";await dormir(2800);
+  mostrar(fx);legenda.textContent="O agente aceitava a ordem sem cliente e sem checar a permissão.";await dormir(3600);
+  fala.textContent="“Corrigi: validei cliente e permissão.”";linhas.forEach((l)=>{l.v.textContent=l.certo;});await dormir(1000);
+  selar(1,true);await dormir(450);selar(2,true);legenda.textContent="Quem confere o resultado é quem assina o trabalho.";await dormir(7000);
 });
 </script></body></html>
