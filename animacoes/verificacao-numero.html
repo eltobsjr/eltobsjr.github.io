@@ -1,52 +1,63 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>O texto parecia certo, o número não</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-  :root { --fundo:#f6f4ef; --cartao:#e3ecf3; --tinta:#14213d; --suave:#46536a; --linha:#ded9cc; --verde:#136b63; --ambar:#f2a541; --vermelho:#c64545; --menta:#6fd6c6; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  html, body { height:100%; }
-  body { background:var(--fundo); color:var(--tinta); font:500 clamp(13px,2.5vw,20px)/1.45 "Space Grotesk",system-ui,sans-serif; display:grid; place-items:center; padding:3vmin; overflow:hidden; }
-  .mono { font-family:"JetBrains Mono",ui-monospace,monospace; }
-  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
-
-  .palco { width:100%; max-width:900px; display:grid; gap:3vmin; }
-  .fala { justify-self:start; max-width:80%; padding:1.8vmin 3vmin; border-radius:18px 18px 18px 4px; background:var(--cartao); font-size:1.15em; min-height:2.6em; opacity:0; transition:opacity .35s; }
-  .tabela { display:grid; grid-template-columns:1.3fr 1fr 1.3fr auto; gap:0 2vmin; align-items:stretch; opacity:0; transition:opacity .35s; }
-  .tabela > * { padding:1.6vmin 0; border-top:1.5px solid var(--linha); display:flex; align-items:center; }
-  .cab { font-size:.7em; color:var(--suave); }
-  .num { font:600 1.5em "JetBrains Mono",ui-monospace,monospace; }
-  .conta { font:.8em "JetBrains Mono",ui-monospace,monospace; color:var(--suave); }
-  .selo { min-width:5.6em; text-align:center; padding:.1em .6em; border:3px solid; border-radius:10px; font-weight:700; font-size:.8em; opacity:0; transition:opacity .25s; }
-  .selo.vermelho { color:var(--vermelho); border-color:var(--vermelho); } .selo.verde { color:var(--verde); border-color:var(--verde); } .selo.on { opacity:1; }
-  .nota { font-size:1.05em; min-height:2.6em; }
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{display:grid;place-items:center}
+svg{width:100%;height:100%;display:block;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;fill:var(--tinta)}
+svg *{transform-box:fill-box;transform-origin:center}
+.m{font-family:"JetBrains Mono",ui-monospace,monospace}
+.b{font-weight:700}
+.suave{fill:var(--suave)}
+.t{transition:opacity .4s ease,transform .55s cubic-bezier(.3,1.5,.5,1),fill .3s ease,stroke .3s ease}
+.olho{fill:var(--sobre);animation:pisca 3.6s infinite}
+@keyframes pisca{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<div class="palco">
-  <div class="fala" id="fala"></div>
-  <div class="tabela" id="tabela">
-    <div class="cab"></div><div class="cab">saída do programa</div><div class="cab">conta de cabeça</div><div class="cab"></div>
-    <div>s (desvio amostral)</div><div class="num" id="n0"></div><div class="conta">√(0,0008/2) = 0,02</div><div class="selo" id="s0"></div>
-    <div>u = s/√n</div><div class="num" id="n1"></div><div class="conta">0,02/√3 ≈ 0,0115</div><div class="selo" id="s1"></div>
-  </div>
-  <div class="nota" id="nota" aria-live="polite"></div>
-</div>
+<svg id="s" viewBox="0 0 960 540" role="img" aria-label="Animação: o agente diz que testou, o número falha na conta de cabeça e passa depois da correção"></svg>
 <script>
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("s");
+const parado=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const dormir=(ms)=>parado?Promise.resolve():new Promise((r)=>setTimeout(r,ms));
+const E=(tag,at={},pai=svg,txt)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;pai.appendChild(e);return e;};
+const T=(x,y,txt,o={},pai=svg)=>E("text",{x,y,"text-anchor":o.a||"start",class:o.c||"",style:"font-size:"+(o.t||26)+"px;"+(o.s||"")},pai,txt);
+const G=(pai=svg,at={})=>E("g",Object.assign({class:"t"},at),pai);
+const esconder=(e,dy=-26)=>{e.style.opacity=0;e.style.transform="translateY("+dy+"px) rotate(-3deg)";};
+const mostrar=(e)=>{e.style.opacity=1;e.style.transform="none";};
+const entrar=async(e,ms=0)=>{esconder(e);void e.getBoundingClientRect();mostrar(e);if(ms)await dormir(ms);};
+const limpar=(g)=>{while(g.firstChild)g.removeChild(g.firstChild);};
+const digitar=async(el,txt,ms=26)=>{if(parado){el.textContent=txt;return;}for(let i=1;i<=txt.length;i++){el.textContent=txt.slice(0,i);await dormir(ms);}};
+const faiscas=(x,y,cor)=>{if(parado)return;for(let i=0;i<12;i++){const a=i/12*6.283,d=30+Math.random()*30;const c=E("circle",{cx:x,cy:y,r:4,style:"fill:"+cor});c.animate([{transform:"translate(0,0)",opacity:1},{transform:"translate("+Math.cos(a)*d+"px,"+Math.sin(a)*d+"px)",opacity:0}],{duration:700,easing:"ease-out"}).onfinish=()=>c.remove();}};
+const carimbar=(g,rot=-6)=>{g.style.transition="none";g.style.opacity=0;g.style.transform="scale(2.6) rotate("+(rot-14)+"deg)";void g.getBoundingClientRect();g.style.transition="";g.style.opacity=1;g.style.transform="rotate("+rot+"deg)";};
+const rodar=async(f)=>{do{await f();}while(!parado);};
+const caixa=(pai,x,y,w,h,txt,o={})=>{const g=G(pai);E("rect",{x,y,width:w,height:h,rx:o.r||14,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2;"+(o.s||"")},g);T(x+w/2,y+h/2+(o.t||24)*.34,txt,{a:"middle",t:o.t||24,c:o.c||"",s:o.ts||""},g);esconder(g);return g;};
+const robo=(x,y)=>{const g=E("g",{class:"t"});g.style.transition="transform .8s cubic-bezier(.4,.1,.2,1)";
+  E("line",{x1:0,y1:-18,x2:0,y2:-29,style:"stroke:var(--acento);stroke-width:3"},g);E("circle",{cx:0,cy:-31,r:4.5,style:"fill:var(--acento2)"},g);
+  E("rect",{x:-21,y:-18,width:42,height:36,rx:13,style:"fill:var(--acento)"},g);E("circle",{cx:-8,cy:-3,r:4.5,class:"olho"},g);E("circle",{cx:8,cy:-3,r:4.5,class:"olho"},g);
+  const ir=(a,b)=>{g.style.transform="translate("+a+"px,"+b+"px)";};ir(x,y);return {g,ir};};
+const ponta=(id,cor)=>{const d=E("defs");const m=E("marker",{id,markerUnits:"userSpaceOnUse",markerWidth:20,markerHeight:20,refX:15,refY:10,orient:"auto"},d);E("path",{d:"M0,1 L18,10 L0,19z",style:"fill:"+cor},m);};
 
-  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
-  const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const $ = (id) => document.getElementById(id);
-  const selo = (i, ok) => { const s = $("s" + i); s.className = "selo on " + (ok ? "verde" : "vermelho"); s.textContent = ok ? "OK" : "FALHOU"; };
-  const limpar = () => { $("fala").style.opacity = 0; $("tabela").style.opacity = 0; $("nota").textContent = ""; [0, 1].forEach((i) => $("s" + i).className = "selo"); };
-  (async () => {
-    if (parado) { $("fala").style.opacity = 1; $("fala").textContent = "“Corrigi: agora divido por n − 1.”"; $("tabela").style.opacity = 1; $("n0").textContent = "0,02"; $("n1").textContent = "0,0115"; selo(0, true); selo(1, true); $("nota").textContent = "Quem confere o número é quem assina o trabalho."; return; }
-    for (;;) {
-      limpar(); await dormir(500);
-      $("fala").textContent = "“Testei. Tudo certo.”"; $("fala").style.opacity = 1; await dormir(1400);
-      $("n0").textContent = "0,0163"; $("n1").textContent = "0,0094"; $("tabela").style.opacity = 1; await dormir(1400);
-      selo(0, false); await dormir(400); selo(1, false);
-      $("nota").textContent = "O texto parecia certo. O número não: o agente dividiu por n, e não por n − 1."; await dormir(4200);
-      $("fala").textContent = "“Corrigi: agora divido por n − 1.”"; $("n0").textContent = "0,02"; $("n1").textContent = "0,0115"; await dormir(900);
-      selo(0, true); await dormir(400); selo(1, true);
-      $("nota").textContent = "Quem confere o número é quem assina o trabalho."; await dormir(7000);
-    }
-  })();
+const bolha=G(svg);E("path",{d:"M60 20 H470 a22 22 0 0 1 22 22 V64 a22 22 0 0 1 -22 22 H80 L52 108 L60 86 a22 22 0 0 1 -22 -22 V42 a22 22 0 0 1 22 -22z",style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"},bolha);
+const fala=T(264,64,"",{a:"middle",t:28},bolha);esconder(bolha,-14);
+const cab=G(svg);T(340,154,"saída do programa",{t:19,c:"suave"},cab);T(520,154,"conta de cabeça",{t:19,c:"suave"},cab);esconder(cab,-10);
+const L=[["s (desvio amostral)","0,0163","0,02","√(0,0008/2) = 0,02"],["u = s/√n","0,0094","0,0115","0,02/√3 ≈ 0,0115"]];
+const Y=[210,284];
+E("line",{x1:40,y1:168,x2:920,y2:168,style:"stroke:var(--linha);stroke-width:1.5"});
+const linhas=L.map(([nome,errado,certo,conta],i)=>{const y=Y[i];const g=G(svg);E("line",{x1:40,y1:y+36,x2:920,y2:y+36,style:"stroke:var(--linha);stroke-width:1.5"},g);
+  T(40,y+8,nome,{t:24},g);const v=T(340,y+12,errado,{c:"m b",t:36},g);T(520,y+8,conta,{c:"m suave",t:20},g);
+  const s=G(svg);const r=E("rect",{x:790,y:y-24,width:130,height:46,rx:10,style:"fill:none;stroke-width:4"},s),t=T(855,y+7,"",{a:"middle",t:22,c:"b"},s);esconder(g,-10);s.style.opacity=0;return {g,v,s,r,t,errado,certo};});
+const selar=(k,ok)=>{const l=linhas[k];l.r.style.stroke=l.t.style.fill=ok?"var(--ok)":"var(--erro)";l.t.textContent=ok?"OK":"FALHOU";carimbar(l.s,-5);faiscas(855,Y[k]-1,ok?"var(--ok)":"var(--erro)");};
+const fx=G(svg);const velho=T(300,396,"÷ n",{a:"middle",t:46,c:"m b"},fx);const risco=E("line",{x1:250,y1:386,x2:350,y2:386,style:"stroke:var(--erro);stroke-width:5;stroke-dasharray:120;stroke-dashoffset:120;transition:stroke-dashoffset .5s ease"},fx);
+T(480,396,"→",{a:"middle",t:40,c:"suave"},fx);const novo=T(660,396,"÷ (n − 1)",{a:"middle",t:46,c:"m b",s:"fill:var(--ok)"},fx);
+T(300,432,"o erro",{a:"middle",t:19,c:"suave"},fx);T(660,432,"a correção",{a:"middle",t:19,c:"suave"},fx);esconder(fx,14);novo.style.opacity=0;
+const legenda=T(480,496,"",{a:"middle",t:26});
+rodar(async()=>{
+  esconder(bolha,-14);esconder(cab,-10);linhas.forEach((l)=>{esconder(l.g,-10);l.s.style.opacity=0;l.v.textContent=l.errado;});esconder(fx,14);risco.style.strokeDashoffset=120;novo.style.opacity=0;legenda.textContent="";await dormir(500);
+  fala.textContent="“Testei. Tudo certo.”";mostrar(bolha);await dormir(1400);mostrar(cab);for(const l of linhas){mostrar(l.g);await dormir(550);}await dormir(500);
+  selar(0,false);await dormir(450);selar(1,false);legenda.textContent="O texto parecia certo. O número não.";await dormir(2600);
+  mostrar(fx);await dormir(900);risco.style.strokeDashoffset=0;await dormir(700);novo.style.opacity=1;novo.style.transform="scale(1.15)";await dormir(250);novo.style.transform="none";legenda.textContent="O agente dividiu por n, e não por n − 1.";await dormir(3000);
+  fala.textContent="“Corrigi: agora divido por n − 1.”";linhas.forEach((l)=>{l.v.textContent=l.certo;l.v.style.fill="var(--ok)";});await dormir(1000);
+  selar(0,true);await dormir(450);selar(1,true);legenda.textContent="Quem confere o número é quem assina o trabalho.";await dormir(7000);linhas.forEach((l)=>{l.v.style.fill="";});
+});
 </script></body></html>

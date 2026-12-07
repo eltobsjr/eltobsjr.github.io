@@ -1,46 +1,82 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>O Ciclo CEMV</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-  :root { --fundo:#f6f4ef; --cartao:#e3ecf3; --tinta:#14213d; --suave:#46536a; --linha:#ded9cc; --verde:#136b63; --ambar:#f2a541; --vermelho:#c64545; --menta:#6fd6c6; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  html, body { height:100%; }
-  body { background:var(--fundo); color:var(--tinta); font:500 clamp(13px,2.5vw,20px)/1.45 "Space Grotesk",system-ui,sans-serif; display:grid; place-items:center; padding:3vmin; overflow:hidden; }
-  .mono { font-family:"JetBrains Mono",ui-monospace,monospace; }
-  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
-
-  .palco { width:100%; max-width:900px; display:grid; gap:4vmin; }
-  .trilha { display:grid; grid-template-columns:repeat(5,1fr); gap:1.2vmin; }
-  .no { border:2px solid var(--tinta); border-radius:14px; padding:2.4vmin 1vmin; text-align:center; opacity:.4; transition:opacity .35s, transform .35s, background .35s, color .35s; }
-  .no b { display:block; font-size:1.7em; line-height:1; margin-bottom:.3em; }
-  .no small { font-size:.72em; }
-  .no.ativo { opacity:1; transform:translateY(-6px); background:var(--verde); border-color:var(--verde); color:#fff; }
-  .no.agente { border-style:dashed; }
-  .no.agente.ativo { background:var(--tinta); border-color:var(--tinta); }
-  .fala { min-height:3.2em; padding:2.2vmin 3vmin; border-radius:14px; background:var(--cartao); font-size:1.1em; }
-  .volta { text-align:center; font-size:.8em; color:var(--suave); }
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{display:grid;place-items:center}
+svg{width:100%;height:100%;display:block;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;fill:var(--tinta)}
+svg *{transform-box:fill-box;transform-origin:center}
+.m{font-family:"JetBrains Mono",ui-monospace,monospace}
+.b{font-weight:700}
+.suave{fill:var(--suave)}
+.t{transition:opacity .4s ease,transform .55s cubic-bezier(.3,1.5,.5,1),fill .3s ease,stroke .3s ease}
+.olho{fill:var(--sobre);animation:pisca 3.6s infinite}
+@keyframes pisca{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<div class="palco">
-  <div class="trilha" id="trilha"></div>
-  <div class="fala" id="fala" aria-live="polite"></div>
-  <div class="volta">A próxima sessão volta ao Contexto e começa do que ficou registrado.</div>
-</div>
+<svg id="s" viewBox="0 0 960 540" role="img" aria-label="Animação: o agente percorre Contexto, Especificação, Agente, Memória e Verificação e volta ao Contexto"></svg>
 <script>
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("s");
+const parado=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const dormir=(ms)=>parado?Promise.resolve():new Promise((r)=>setTimeout(r,ms));
+const E=(tag,at={},pai=svg,txt)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;pai.appendChild(e);return e;};
+const T=(x,y,txt,o={},pai=svg)=>E("text",{x,y,"text-anchor":o.a||"start",class:o.c||"",style:"font-size:"+(o.t||26)+"px;"+(o.s||"")},pai,txt);
+const G=(pai=svg,at={})=>E("g",Object.assign({class:"t"},at),pai);
+const esconder=(e,dy=-26)=>{e.style.opacity=0;e.style.transform="translateY("+dy+"px) rotate(-3deg)";};
+const mostrar=(e)=>{e.style.opacity=1;e.style.transform="none";};
+const entrar=async(e,ms=0)=>{esconder(e);void e.getBoundingClientRect();mostrar(e);if(ms)await dormir(ms);};
+const limpar=(g)=>{while(g.firstChild)g.removeChild(g.firstChild);};
+const digitar=async(el,txt,ms=26)=>{if(parado){el.textContent=txt;return;}for(let i=1;i<=txt.length;i++){el.textContent=txt.slice(0,i);await dormir(ms);}};
+const faiscas=(x,y,cor)=>{if(parado)return;for(let i=0;i<12;i++){const a=i/12*6.283,d=30+Math.random()*30;const c=E("circle",{cx:x,cy:y,r:4,style:"fill:"+cor});c.animate([{transform:"translate(0,0)",opacity:1},{transform:"translate("+Math.cos(a)*d+"px,"+Math.sin(a)*d+"px)",opacity:0}],{duration:700,easing:"ease-out"}).onfinish=()=>c.remove();}};
+const carimbar=(g,rot=-6)=>{g.style.transition="none";g.style.opacity=0;g.style.transform="scale(2.6) rotate("+(rot-14)+"deg)";void g.getBoundingClientRect();g.style.transition="";g.style.opacity=1;g.style.transform="rotate("+rot+"deg)";};
+const rodar=async(f)=>{do{await f();}while(!parado);};
+const caixa=(pai,x,y,w,h,txt,o={})=>{const g=G(pai);E("rect",{x,y,width:w,height:h,rx:o.r||14,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2;"+(o.s||"")},g);T(x+w/2,y+h/2+(o.t||24)*.34,txt,{a:"middle",t:o.t||24,c:o.c||"",s:o.ts||""},g);esconder(g);return g;};
+const robo=(x,y)=>{const g=E("g",{class:"t"});g.style.transition="transform .8s cubic-bezier(.4,.1,.2,1)";
+  E("line",{x1:0,y1:-18,x2:0,y2:-29,style:"stroke:var(--acento);stroke-width:3"},g);E("circle",{cx:0,cy:-31,r:4.5,style:"fill:var(--acento2)"},g);
+  E("rect",{x:-21,y:-18,width:42,height:36,rx:13,style:"fill:var(--acento)"},g);E("circle",{cx:-8,cy:-3,r:4.5,class:"olho"},g);E("circle",{cx:8,cy:-3,r:4.5,class:"olho"},g);
+  const ir=(a,b)=>{g.style.transform="translate("+a+"px,"+b+"px)";};ir(x,y);return {g,ir};};
+const ponta=(id,cor)=>{const d=E("defs");const m=E("marker",{id,markerUnits:"userSpaceOnUse",markerWidth:20,markerHeight:20,refX:15,refY:10,orient:"auto"},d);E("path",{d:"M0,1 L18,10 L0,19z",style:"fill:"+cor},m);};
 
-  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
-  const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const passos = [
-    ["C", "Contexto", "O agente lê o estado do projeto, as pendências e a próxima ação.", false],
-    ["E", "Especificação", "Objetivo e critérios de aceitação, cada critério com a sua verificação.", false],
-    ["▶", "Agente", "Implementa, e eu leio cada comando antes de aprovar.", true],
-    ["M", "Memória", "A decisão e cada erro ficam anotados para a próxima sessão.", false],
-    ["V", "Verificação", "Um comando que eu aprovei roda e a prova fica guardada.", false]
-  ];
-  const trilha = document.getElementById("trilha"), fala = document.getElementById("fala");
-  const nos = passos.map(([l, n, , ag]) => { const d = document.createElement("div"); d.className = "no" + (ag ? " agente" : ""); d.innerHTML = "<b>" + l + "</b><small>" + n + "</small>"; trilha.appendChild(d); return d; });
-  const mostrar = (i) => { nos.forEach((n, k) => n.classList.toggle("ativo", k === i)); fala.textContent = passos[i][2]; };
-  (async () => {
-    if (parado) { nos.forEach((n) => n.classList.add("ativo")); fala.textContent = "Contexto, Especificação, Agente, Memória e Verificação, e de volta ao Contexto."; return; }
-    for (;;) for (let i = 0; i < passos.length; i++) { mostrar(i); await dormir(2600); }
-  })();
+const N=[["C","Contexto"],["E","Especificação"],["▶","Agente"],["M","Memória"],["V","Verificação"]];
+const CX=(i)=>96+192*i, LEG=[
+ "O agente lê o estado do projeto, as pendências e a próxima ação.",
+ "Objetivo e critérios de aceitação, cada critério com a sua verificação.",
+ "Implementa, e eu leio cada comando antes de aprovar.",
+ "A decisão e cada erro ficam anotados para a próxima sessão.",
+ "Um comando que eu aprovei roda e a prova fica guardada."];
+ponta("p",'var(--acento2)');
+const volta=E("path",{d:"M864 142 C864 30, 96 30, 96 142",fill:"none",style:"stroke:var(--acento2);stroke-width:4;stroke-dasharray:1100;stroke-dashoffset:1100;transition:stroke-dashoffset 1.7s ease"});
+const rotVolta=T(480,64,"a próxima sessão começa do que ficou registrado",{a:"middle",t:22,c:"t suave"});
+const arestas=N.slice(1).map((_,i)=>{E("line",{x1:CX(i)+78,y1:192,x2:CX(i+1)-78,y2:192,style:"stroke:var(--linha);stroke-width:3"});return E("line",{x1:CX(i)+78,y1:192,x2:CX(i+1)-78,y2:192,style:"stroke:var(--acento);stroke-width:4;stroke-dasharray:40;stroke-dashoffset:40;transition:stroke-dashoffset .5s ease"});});
+const nos=N.map(([l,n],i)=>{const g=E("g");const r=E("rect",{x:CX(i)-78,y:150,width:156,height:84,rx:18,class:"t",style:"fill:transparent;stroke:var(--linha);stroke-width:2"+(i==2?";stroke-dasharray:8 6":"")},g);
+  const a=T(CX(i),192,l,{a:"middle",t:36,c:"t b"},g),b=T(CX(i),219,n,{a:"middle",t:19,c:"t"},g);return {r,a,b};});
+const luz=(i,on)=>{const k=nos[i];k.r.style.fill=on?"var(--acento)":"transparent";k.r.style.stroke=on?"var(--acento)":"var(--linha)";k.a.style.fill=k.b.style.fill=on?"var(--sobre)":"var(--tinta)";};
+const cena=E("g"),legenda=T(480,526,"",{a:"middle",t:27});
+const bot=robo(CX(0),268);
+const term=(pai,y,h)=>{const g=G(pai);E("rect",{x:170,y,width:620,height:h,rx:16,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"},g);esconder(g);return g;};
+const pilula=(pai,x,y,w,txt,cor)=>{const g=G(pai);const r=E("rect",{x,y,width:w,height:44,rx:22,class:"t",style:"fill:transparent;stroke:"+cor+";stroke-width:3"},g);const t=T(x+w/2,y+30,txt,{a:"middle",t:22,c:"t",s:"fill:"+cor},g);esconder(g,12);return {g,r,t};};
+const cenas=[
+ async()=>{const L=[["estado do projeto",70],["pendências",355],["próxima ação",640]];for(const [t,x] of L){await entrar(caixa(cena,x,330,250,64,t),380);}
+   const n=T(480,452,"um briefing de 30 segundos",{a:"middle",t:22,c:"t suave"},cena);await entrar(n,200);},
+ async()=>{const c=G(cena);E("rect",{x:170,y:300,width:620,height:176,rx:16,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"},c);T(198,336,"SPEC.md",{c:"m",t:22,s:"fill:var(--acento)"},c);mostrar(c);
+   const R=["critério 1 → comando","critério 2 → teste","critério 3 → passo manual"];for(let i=0;i<3;i++){const g=G(cena);E("circle",{cx:208,cy:371+i*38,r:9,style:"fill:none;stroke:var(--acento);stroke-width:3"},g);T(232,379+i*38,R[i],{c:"m",t:22},g);await entrar(g,520);}},
+ async()=>{const c=term(cena,300,132);mostrar(c);const l1=T(198,342,"",{c:"m",t:22},cena),l2=T(198,380,"",{c:"m",t:22},cena);
+   await digitar(l1,"$ editar bancada.py");await digitar(l2,"$ rodar os 3 casos");
+   const p=pilula(cena,330,440,300,"? pede permissão","var(--aviso)");await entrar(p.g,1100);
+   p.t.textContent="eu aprovo ✓";p.t.style.fill=p.r.style.stroke="var(--ok)";p.g.style.transform="scale(1.12)";await dormir(160);p.g.style.transform="none";faiscas(480,462,"var(--ok)");},
+ async()=>{const c=G(cena);E("rect",{x:170,y:300,width:620,height:132,rx:16,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"},c);E("line",{x1:210,y1:300,x2:210,y2:432,style:"stroke:var(--acento2);stroke-width:2;opacity:.7"},c);mostrar(c);
+   const l1=T(230,342,"",{c:"m",t:21},cena),l2=T(230,380,"",{c:"m",t:21},cena);await digitar(l1,"decisão 007 · dividir por n − 1");await digitar(l2,"erro · confundiu n com n − 1");
+   const p=pilula(cena,270,444,420,"aprendizado proposto: eu aprovo","var(--acento2)");await entrar(p.g,700);faiscas(480,466,"var(--acento2)");},
+ async()=>{const c=term(cena,300,132);mostrar(c);const l1=T(198,342,"",{c:"m",t:22},cena);await digitar(l1,"$ bash conferir.sh");
+   for(let i=0;i<3;i++){const g=G(cena);T(198+i*170,384,"caso "+(i+1)+" ✓",{c:"m",t:22,s:"fill:var(--ok)"},g);await entrar(g,420);}
+   const s=G(cena);E("rect",{x:560,y:424,width:230,height:58,rx:12,style:"fill:none;stroke:var(--ok);stroke-width:5"},s);T(675,464,"VERIFICADO",{a:"middle",t:28,c:"b",s:"fill:var(--ok)"},s);carimbar(s,-7);faiscas(675,452,"var(--ok)");
+   const p=T(190,466,"prova: resultado, data e commit",{t:20,c:"t suave"},cena);await entrar(p,200);}
+];
+rodar(async()=>{
+  nos.forEach((_,i)=>luz(i,false));arestas.forEach((a)=>{a.style.strokeDashoffset=40;});volta.removeAttribute("marker-end");volta.style.transition="none";volta.style.strokeDashoffset=1100;void volta.getBoundingClientRect();volta.style.transition="";
+  rotVolta.style.opacity=0;limpar(cena);legenda.textContent="";bot.ir(CX(0),268);await dormir(900);
+  for(let i=0;i<5;i++){if(i){luz(i-1,false);arestas[i-1].style.strokeDashoffset=0;}luz(i,true);bot.ir(CX(i),268);await dormir(i?850:150);limpar(cena);legenda.textContent=LEG[i];await cenas[i]();await dormir(1900);}
+  luz(4,false);volta.style.strokeDashoffset=0;await dormir(1700);volta.setAttribute("marker-end","url(#p)");await dormir(200);rotVolta.style.opacity=1;legenda.textContent="E o ciclo recomeça, agora com o que ficou registrado.";bot.ir(CX(0),268);await dormir(5200);
+});
 </script></body></html>

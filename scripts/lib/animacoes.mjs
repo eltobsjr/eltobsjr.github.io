@@ -22,9 +22,26 @@ export function listarAnimacoes(raiz) {
   return readdirSync(pasta).filter((f) => f.endsWith(".html") && NOME.test(f.slice(0, -5))).map((f) => f.slice(0, -5)).sort();
 }
 
+/* Prelúdio de tema, injetado em toda animação: fundo transparente, cores do site em variáveis CSS
+   (--tinta, --suave, --linha, --cartao, --acento, --acento2, --ok, --erro, --aviso, --sobre) e o atributo
+   data-tema="dark|light" na raiz. O iframe é isolado e não lê a página: ele avisa que abriu e o site responde
+   com o tema, por mensagem, também quando a pessoa troca de tema. */
+export const PRELUDIO = `<style>
+:root{--tinta:#f1f1f4;--suave:#b4b4bf;--linha:rgba(255,255,255,.28);--cartao:rgba(255,255,255,.07);--acento:#a78bfa;--acento2:#22d3ee;--ok:#34d399;--erro:#f87171;--aviso:#fbbf24;--sobre:#0b0b0e;color-scheme:dark}
+:root[data-tema="light"]{--tinta:#0b0b0e;--suave:#3a3a44;--linha:rgba(10,10,10,.3);--cartao:rgba(10,10,10,.06);--acento:#6d28d9;--acento2:#0e7490;--ok:#047857;--erro:#b91c1c;--aviso:#b45309;--sobre:#fff;color-scheme:light}
+html,body{background:transparent;color:var(--tinta);margin:0}
+</style>
+<script>
+(function(){var R=document.documentElement;function t(x){R.dataset.tema=x==="light"?"light":"dark"}
+t(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
+addEventListener("message",function(e){if(e.source===parent&&e.data&&e.data.tema)t(e.data.tema)});
+function oi(){try{parent.postMessage({anim:"pronto"},"*")}catch(e){}}
+oi();addEventListener("DOMContentLoaded",oi);addEventListener("load",oi)})();
+</script>`;
+
 /* o arquivo sai com a CSP logo no começo, antes de qualquer script */
 export function prepararAnimacao(html) {
-  const meta = `<meta http-equiv="Content-Security-Policy" content="${CSP_ANIMACAO}">`;
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${CSP_ANIMACAO}">${PRELUDIO}`;
   return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (h) => h + meta) : meta + html;
 }
 

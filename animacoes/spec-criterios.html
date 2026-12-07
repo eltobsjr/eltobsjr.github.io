@@ -1,49 +1,64 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Critérios de uma spec</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-  :root { --fundo:#f6f4ef; --cartao:#e3ecf3; --tinta:#14213d; --suave:#46536a; --linha:#ded9cc; --verde:#136b63; --ambar:#f2a541; --vermelho:#c64545; --menta:#6fd6c6; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  html, body { height:100%; }
-  body { background:var(--fundo); color:var(--tinta); font:500 clamp(13px,2.5vw,20px)/1.45 "Space Grotesk",system-ui,sans-serif; display:grid; place-items:center; padding:3vmin; overflow:hidden; }
-  .mono { font-family:"JetBrains Mono",ui-monospace,monospace; }
-  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
-
-  .palco { width:100%; max-width:900px; display:grid; gap:3vmin; }
-  .spec { background:var(--cartao); border-radius:16px; padding:3vmin 3.4vmin; }
-  .spec h1 { font-size:1em; margin-bottom:1.4vmin; }
-  .crit { display:grid; grid-template-columns:1fr auto; gap:2vmin; align-items:center; padding:1.6vmin 0; border-top:1.5px solid var(--linha); }
-  .crit span:first-child { font-family:"JetBrains Mono",ui-monospace,monospace; font-size:.82em; }
-  .st { padding:.2em .9em; border-radius:999px; font-size:.78em; font-weight:700; transition:background .35s, color .35s; background:#fff; color:var(--suave); }
-  .st.feito { background:var(--ambar); color:var(--tinta); }
-  .st.ok { background:var(--verde); color:#fff; }
-  .term { background:var(--tinta); color:#f6f4ef; border-radius:14px; padding:2.4vmin 3vmin; min-height:7.2em; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:.78em; line-height:1.7; }
-  .term .v { color:var(--menta); }
-  .nota { font-size:.9em; color:var(--suave); min-height:1.5em; }
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{display:grid;place-items:center}
+svg{width:100%;height:100%;display:block;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;fill:var(--tinta)}
+svg *{transform-box:fill-box;transform-origin:center}
+.m{font-family:"JetBrains Mono",ui-monospace,monospace}
+.b{font-weight:700}
+.suave{fill:var(--suave)}
+.t{transition:opacity .4s ease,transform .55s cubic-bezier(.3,1.5,.5,1),fill .3s ease,stroke .3s ease}
+.olho{fill:var(--sobre);animation:pisca 3.6s infinite}
+@keyframes pisca{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<div class="palco">
-  <div class="spec"><h1>SPEC.md · Caderno de Bancada</h1><div id="criterios"></div></div>
-  <div class="term" id="term" aria-hidden="true"></div>
-  <div class="nota" id="nota" aria-live="polite"></div>
-</div>
+<svg id="s" viewBox="0 0 960 720" role="img" aria-label="Animação: cada critério da spec passa de pendente a feito e a verificado"></svg>
 <script>
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("s");
+const parado=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const dormir=(ms)=>parado?Promise.resolve():new Promise((r)=>setTimeout(r,ms));
+const E=(tag,at={},pai=svg,txt)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;pai.appendChild(e);return e;};
+const T=(x,y,txt,o={},pai=svg)=>E("text",{x,y,"text-anchor":o.a||"start",class:o.c||"",style:"font-size:"+(o.t||26)+"px;"+(o.s||"")},pai,txt);
+const G=(pai=svg,at={})=>E("g",Object.assign({class:"t"},at),pai);
+const esconder=(e,dy=-26)=>{e.style.opacity=0;e.style.transform="translateY("+dy+"px) rotate(-3deg)";};
+const mostrar=(e)=>{e.style.opacity=1;e.style.transform="none";};
+const entrar=async(e,ms=0)=>{esconder(e);void e.getBoundingClientRect();mostrar(e);if(ms)await dormir(ms);};
+const limpar=(g)=>{while(g.firstChild)g.removeChild(g.firstChild);};
+const digitar=async(el,txt,ms=26)=>{if(parado){el.textContent=txt;return;}for(let i=1;i<=txt.length;i++){el.textContent=txt.slice(0,i);await dormir(ms);}};
+const faiscas=(x,y,cor)=>{if(parado)return;for(let i=0;i<12;i++){const a=i/12*6.283,d=30+Math.random()*30;const c=E("circle",{cx:x,cy:y,r:4,style:"fill:"+cor});c.animate([{transform:"translate(0,0)",opacity:1},{transform:"translate("+Math.cos(a)*d+"px,"+Math.sin(a)*d+"px)",opacity:0}],{duration:700,easing:"ease-out"}).onfinish=()=>c.remove();}};
+const carimbar=(g,rot=-6)=>{g.style.transition="none";g.style.opacity=0;g.style.transform="scale(2.6) rotate("+(rot-14)+"deg)";void g.getBoundingClientRect();g.style.transition="";g.style.opacity=1;g.style.transform="rotate("+rot+"deg)";};
+const rodar=async(f)=>{do{await f();}while(!parado);};
+const caixa=(pai,x,y,w,h,txt,o={})=>{const g=G(pai);E("rect",{x,y,width:w,height:h,rx:o.r||14,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2;"+(o.s||"")},g);T(x+w/2,y+h/2+(o.t||24)*.34,txt,{a:"middle",t:o.t||24,c:o.c||"",s:o.ts||""},g);esconder(g);return g;};
+const robo=(x,y)=>{const g=E("g",{class:"t"});g.style.transition="transform .8s cubic-bezier(.4,.1,.2,1)";
+  E("line",{x1:0,y1:-18,x2:0,y2:-29,style:"stroke:var(--acento);stroke-width:3"},g);E("circle",{cx:0,cy:-31,r:4.5,style:"fill:var(--acento2)"},g);
+  E("rect",{x:-21,y:-18,width:42,height:36,rx:13,style:"fill:var(--acento)"},g);E("circle",{cx:-8,cy:-3,r:4.5,class:"olho"},g);E("circle",{cx:8,cy:-3,r:4.5,class:"olho"},g);
+  const ir=(a,b)=>{g.style.transform="translate("+a+"px,"+b+"px)";};ir(x,y);return {g,ir};};
+const ponta=(id,cor)=>{const d=E("defs");const m=E("marker",{id,markerUnits:"userSpaceOnUse",markerWidth:20,markerHeight:20,refX:15,refY:10,orient:"auto"},d);E("path",{d:"M0,1 L18,10 L0,19z",style:"fill:"+cor},m);};
 
-  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
-  const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const C = ["resumo g → n=3, média 9,81, s 0,02", "unidade diferente → recusa, código ≠ 0", "só 1 medida → “preciso de n ≥ 2”"];
-  const box = document.getElementById("criterios"), term = document.getElementById("term"), nota = document.getElementById("nota");
-  const sts = C.map((t) => { const r = document.createElement("div"); r.className = "crit"; r.innerHTML = "<span></span><span class='st'></span>"; r.firstChild.textContent = t; box.appendChild(r); return r.lastChild; });
-  const marcar = (i, k) => { sts[i].className = "st" + (k === "f" ? " feito" : k === "v" ? " ok" : ""); sts[i].textContent = k === "f" ? "feito" : k === "v" ? "verificado ✓" : "pendente"; };
-  const linha = (h) => { const d = document.createElement("div"); d.innerHTML = h; term.appendChild(d); };
-  (async () => {
-    if (parado) { C.forEach((_, i) => marcar(i, "v")); nota.textContent = "O status de cada critério mostra, a qualquer hora, o que falta."; return; }
-    for (;;) {
-      term.innerHTML = ""; nota.textContent = ""; C.forEach((_, i) => marcar(i, "p")); await dormir(1000);
-      for (let i = 0; i < C.length; i++) {
-        linha("● agente implementa o critério " + (i + 1)); await dormir(900); marcar(i, "f"); await dormir(600);
-        linha("$ bash conferir.sh  <span class='v'>→ caso " + (i + 1) + " OK</span>"); await dormir(800); marcar(i, "v"); await dormir(500);
-      }
-      nota.textContent = "O status de cada critério mostra, a qualquer hora, o que falta."; await dormir(6000);
-    }
-  })();
+const C=["resumo g → n=3, média 9,81, s 0,02","unidade diferente → recusa, código ≠ 0","só 1 medida → “preciso de n ≥ 2”"];
+E("rect",{x:20,y:20,width:920,height:330,rx:22,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"});
+T(52,70,"SPEC.md · Caderno de Bancada",{c:"m",t:24,s:"fill:var(--acento)"});
+const Y=[148,226,304];
+const pil=Y.map((y,i)=>{E("line",{x1:40,y1:y-40,x2:920,y2:y-40,style:"stroke:var(--linha);stroke-width:1.5"});T(104,y+8,C[i],{c:"m",t:23});
+  const g=G(svg);const r=E("rect",{x:700,y:y-23,width:212,height:46,rx:23,class:"t",style:"fill:transparent;stroke:var(--linha);stroke-width:2.5"},g);const t=T(806,y+8,"pendente",{a:"middle",t:22,c:"t",s:"fill:var(--suave)"},g);mostrar(g);return {g,r,t};});
+const marcar=async(i,k)=>{const p=pil[i];const M={p:["transparent","var(--linha)","var(--suave)","pendente"],f:["var(--aviso)","var(--aviso)","var(--sobre)","feito"],v:["var(--ok)","var(--ok)","var(--sobre)","verificado ✓"]}[k];
+  p.r.style.fill=M[0];p.r.style.stroke=M[1];p.t.style.fill=M[2];p.t.textContent=M[3];if(k!=="p"){p.g.style.transform="scale(1.14)";await dormir(170);p.g.style.transform="none";}};
+const bot=robo(60,Y[0]-4);
+E("rect",{x:20,y:380,width:920,height:200,rx:18,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"});
+const l1=T(52,440,"",{c:"m",t:24}),l2=T(52,496,"",{c:"m",t:24});
+T(20,646,"critérios verificados",{t:22,c:"suave"});
+E("rect",{x:300,y:626,width:520,height:28,rx:14,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"});
+const barra=E("rect",{x:300,y:626,width:520,height:28,rx:14,class:"t",style:"fill:var(--acento);transform-origin:left center;transform:scaleX(0.001);transition:transform .7s cubic-bezier(.3,1.2,.5,1),fill .3s"});
+const cont=T(940,646,"0/3",{a:"end",c:"m",t:26}),legenda=T(480,704,"",{a:"middle",t:26});
+rodar(async()=>{
+  for(let i=0;i<3;i++)await marcar(i,"p");barra.style.transform="scaleX(.001)";barra.style.fill="var(--acento)";cont.textContent="0/3";legenda.textContent="";l1.textContent=l2.textContent="";bot.ir(60,Y[0]-4);await dormir(1000);
+  for(let i=0;i<3;i++){bot.ir(60,Y[i]-4);l1.textContent=l2.textContent="";await dormir(700);
+    await digitar(l1,"● agente implementa o critério "+(i+1));await marcar(i,"f");await dormir(300);
+    await digitar(l2,"$ bash conferir.sh   → caso "+(i+1)+" OK");await dormir(250);await marcar(i,"v");faiscas(806,Y[i],"var(--ok)");
+    barra.style.transform="scaleX("+((i+1)/3)+")";cont.textContent=(i+1)+"/3";if(i===2)barra.style.fill="var(--ok)";await dormir(900);}
+  legenda.textContent="O status de cada critério mostra, a qualquer hora, o que falta.";await dormir(6500);
+});
 </script></body></html>

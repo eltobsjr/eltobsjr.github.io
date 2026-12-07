@@ -150,6 +150,16 @@
     if (cheia && !quadro.requestFullscreen) cheia.hidden = true;
     cheia?.addEventListener("click", () => quadro.requestFullscreen?.());
   }
+  /* tema: o iframe é isolado, então o site manda o tema por mensagem; o color-scheme do iframe igual ao da página evita fundo opaco */
+  const quadros = $$("figure.animacao iframe");
+  if (quadros.length) {
+    const tema = () => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
+    const avisar = (q) => { q.style.colorScheme = tema(); q.contentWindow?.postMessage({ tema: tema() }, "*"); };
+    addEventListener("message", (e) => { if (e.data?.anim === "pronto") { const q = quadros.find((x) => x.contentWindow === e.source); if (q) avisar(q); } });
+    addEventListener("load", () => quadros.forEach(avisar));
+    new MutationObserver(() => quadros.forEach(avisar)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    quadros.forEach((q) => { q.style.colorScheme = tema(); });
+  }
 
   /* ---------- busca, filtros e paginação ---------- */
   const lista = $("[data-lista]");

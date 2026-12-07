@@ -185,6 +185,10 @@ test("animação: iframe isolado no texto, arquivo copiado com CSP sem rede e CS
   const anim = ler("animacoes/exemplo-basico.html");
   assert.match(anim, /<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'/);
   assert.doesNotMatch(anim, /connect-src/);
+  assert.match(anim, /background:transparent/);
+  assert.match(anim, /--acento:#a78bfa/);
+  assert.match(anim, /data-tema/);
+  assert.match(anim, /anim:"pronto"/);
 });
 
 test("animação: nome, proporção e arquivo ausente quebram em vez de gerar iframe quebrado", () => {

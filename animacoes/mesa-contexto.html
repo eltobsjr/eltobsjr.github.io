@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A mesa do contexto</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{display:grid;place-items:center}
+svg{width:100%;height:100%;display:block;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;fill:var(--tinta)}
+svg *{transform-box:fill-box;transform-origin:center}
+.m{font-family:"JetBrains Mono",ui-monospace,monospace}
+.b{font-weight:700}
+.suave{fill:var(--suave)}
+.t{transition:opacity .4s ease,transform .55s cubic-bezier(.3,1.5,.5,1),fill .3s ease,stroke .3s ease}
+.olho{fill:var(--sobre);animation:pisca 3.6s infinite}
+@keyframes pisca{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<svg id="s" viewBox="0 0 960 540" role="img" aria-label="Animação: a mesa do agente enchendo de contexto até pesar, e o /clear deixando-a limpa"></svg>
+<script>
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("s");
+const parado=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const dormir=(ms)=>parado?Promise.resolve():new Promise((r)=>setTimeout(r,ms));
+const E=(tag,at={},pai=svg,txt)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;pai.appendChild(e);return e;};
+const T=(x,y,txt,o={},pai=svg)=>E("text",{x,y,"text-anchor":o.a||"start",class:o.c||"",style:"font-size:"+(o.t||26)+"px;"+(o.s||"")},pai,txt);
+const G=(pai=svg,at={})=>E("g",Object.assign({class:"t"},at),pai);
+const esconder=(e,dy=-26)=>{e.style.opacity=0;e.style.transform="translateY("+dy+"px) rotate(-3deg)";};
+const mostrar=(e)=>{e.style.opacity=1;e.style.transform="none";};
+const entrar=async(e,ms=0)=>{esconder(e);void e.getBoundingClientRect();mostrar(e);if(ms)await dormir(ms);};
+const limpar=(g)=>{while(g.firstChild)g.removeChild(g.firstChild);};
+const digitar=async(el,txt,ms=26)=>{if(parado){el.textContent=txt;return;}for(let i=1;i<=txt.length;i++){el.textContent=txt.slice(0,i);await dormir(ms);}};
+const faiscas=(x,y,cor)=>{if(parado)return;for(let i=0;i<12;i++){const a=i/12*6.283,d=30+Math.random()*30;const c=E("circle",{cx:x,cy:y,r:4,style:"fill:"+cor});c.animate([{transform:"translate(0,0)",opacity:1},{transform:"translate("+Math.cos(a)*d+"px,"+Math.sin(a)*d+"px)",opacity:0}],{duration:700,easing:"ease-out"}).onfinish=()=>c.remove();}};
+const carimbar=(g,rot=-6)=>{g.style.transition="none";g.style.opacity=0;g.style.transform="scale(2.6) rotate("+(rot-14)+"deg)";void g.getBoundingClientRect();g.style.transition="";g.style.opacity=1;g.style.transform="rotate("+rot+"deg)";};
+const rodar=async(f)=>{do{await f();}while(!parado);};
+const caixa=(pai,x,y,w,h,txt,o={})=>{const g=G(pai);E("rect",{x,y,width:w,height:h,rx:o.r||14,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2;"+(o.s||"")},g);T(x+w/2,y+h/2+(o.t||24)*.34,txt,{a:"middle",t:o.t||24,c:o.c||"",s:o.ts||""},g);esconder(g);return g;};
+const robo=(x,y)=>{const g=E("g",{class:"t"});g.style.transition="transform .8s cubic-bezier(.4,.1,.2,1)";
+  E("line",{x1:0,y1:-18,x2:0,y2:-29,style:"stroke:var(--acento);stroke-width:3"},g);E("circle",{cx:0,cy:-31,r:4.5,style:"fill:var(--acento2)"},g);
+  E("rect",{x:-21,y:-18,width:42,height:36,rx:13,style:"fill:var(--acento)"},g);E("circle",{cx:-8,cy:-3,r:4.5,class:"olho"},g);E("circle",{cx:8,cy:-3,r:4.5,class:"olho"},g);
+  const ir=(a,b)=>{g.style.transform="translate("+a+"px,"+b+"px)";};ir(x,y);return {g,ir};};
+const ponta=(id,cor)=>{const d=E("defs");const m=E("marker",{id,markerUnits:"userSpaceOnUse",markerWidth:20,markerHeight:20,refX:15,refY:10,orient:"auto"},d);E("path",{d:"M0,1 L18,10 L0,19z",style:"fill:"+cor},m);};
+
+E("rect",{x:30,y:30,width:900,height:290,rx:28,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"});
+T(60,66,"a mesa",{t:19,c:"suave"});
+const I=[["pedido",60,84],["conversa",230,130],["arquivos lidos",480,70],["histórico",740,70],["regras do projeto",70,218],["ferramentas",400,200],["anexos",640,140],["saídas de comandos",610,246]];
+const fichas=I.map(([t,x,y])=>{const g=caixa(svg,x,y,t.length*13.5+44,52,t,{t:24,r:14});return g;});
+T(30,372,"a mesa enchendo (ilustrativo)",{t:21,c:"suave"});
+E("rect",{x:30,y:388,width:900,height:36,rx:18,style:"fill:var(--cartao);stroke:var(--linha);stroke-width:2"});
+const nivel=E("rect",{x:30,y:388,width:900,height:36,rx:18,class:"t",style:"fill:var(--acento);transform-origin:left center;transform:scaleX(.04);transition:transform .7s cubic-bezier(.3,1.2,.5,1),fill .3s"});
+const legenda=T(30,478,"",{t:27});
+const clear=G(svg);E("rect",{x:790,y:332,width:140,height:46,rx:23,style:"fill:var(--acento)"},clear);T(860,363,"/clear",{a:"middle",c:"m b",t:24,s:"fill:var(--sobre)"},clear);esconder(clear,10);
+rodar(async()=>{
+  fichas.forEach((g)=>esconder(g));esconder(clear,10);nivel.style.fill="var(--acento)";nivel.style.transform="scaleX(.04)";legenda.textContent="";await dormir(700);
+  for(let i=0;i<I.length;i++){mostrar(fichas[i]);nivel.style.transform="scaleX("+(i===I.length-1?1:(0.12+i*0.115))+")";
+    if(i===0)legenda.textContent="de menos, o agente adivinha.";if(i===4)legenda.textContent="no ponto certo, ele acerta.";
+    if(i===I.length-1){nivel.style.fill="var(--erro)";legenda.textContent="de mais, custa caro e ele se distrai.";}await dormir(900);}
+  await dormir(1800);mostrar(clear);faiscas(860,355,"var(--acento)");await dormir(900);
+  fichas.forEach((g,i)=>{g.style.transitionDelay=(i*50)+"ms";esconder(g,70);});nivel.style.fill="var(--acento)";nivel.style.transform="scaleX(.04)";legenda.textContent="/clear entre tarefas: mesa limpa para a próxima.";await dormir(1200);
+  fichas.forEach((g)=>{g.style.transitionDelay="";});await dormir(4300);esconder(clear,10);
+});
+</script></body></html>
