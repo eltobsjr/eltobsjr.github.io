@@ -160,3 +160,9 @@ test("animações: lista no painel e serve na prévia com CSP sem rede e isolada
   assert.match(previa.html, /<iframe class="animacao-quadro" src="\/animacoes\/exemplo-basico\.html"[^>]*sandbox="allow-scripts"/);
   assert.equal((await pedir("POST", "/api/previa", { corpo: { corpo: "![Exemplo](anim:nao-existe)" } })).status, 400);
 });
+
+test("enviarImagens não trata anim:, qr: nem pub: como arquivo local", async () => {
+  const midia = { enviar: async () => { throw new Error("não deveria enviar nada"); } };
+  const texto = '![a](anim:ciclo-cemv#16x9 "Legenda")\n\n![q](qr:https://exemplo.dev)\n\n[p](pub:outra)';
+  assert.equal(await enviarImagens(texto, "/tmp", midia), texto);
+});

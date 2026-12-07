@@ -14,7 +14,7 @@ const TIPOS = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"
 
 /* imagens com caminho local são enviadas ao storage e o texto passa a apontar para lá */
 export async function enviarImagens(texto, pasta, midia) {
-  const locais = new Set([...texto.matchAll(/\]\(((?!https?:|qr:|pub:|mailto:|#|\/)[^)\s"]+?)(#\w+)?(?:\s+"[^"]*")?\)/g)].map((m) => m[1]));
+  const locais = new Set([...texto.matchAll(/\]\(((?!https?:|qr:|anim:|pub:|mailto:|#|\/)[^)\s"]+?)(#\w+)?(?:\s+"[^"]*")?\)/g)].map((m) => m[1]));
   for (const caminho of locais) {
     const chave = await midia.enviar(await readFile(resolve(pasta, caminho)), TIPOS[extname(caminho).toLowerCase()]);
     texto = texto.replaceAll(`](${caminho}`, `](/midia/${chave}`);
