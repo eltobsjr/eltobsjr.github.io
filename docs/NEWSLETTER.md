@@ -54,6 +54,15 @@ Com isso o painel já funciona no seu computador.
    ```
 3. Coloque a URL do Worker em `API_URL` no `.env`.
 
+**Atenção: são duas chaves diferentes.** A *site key* (24 caracteres, pública, já está na página) e a *secret key* (mais longa, uns 35 caracteres, só o worker usa). Gravar a *site key* no lugar da secreta faz todo comentário falhar com "A verificação anti-spam não passou". Onde achar a secreta: Cloudflare → Turnstile → o widget → **Edit Widget** → **Widget Keys** → **Show** em "Secret key" (rolar a página até o fim). Girar a chave (`Rotate Secret Key`) só é permitido a cada 2 horas; evite.
+
+Para validar uma chave **antes** de gravar (o comando não mostra o valor):
+
+```bash
+read -s K; curl -s https://challenges.cloudflare.com/turnstile/v0/siteverify -d "secret=$K" -d "response=x"; echo
+# invalid-input-response = a secreta está certa · invalid-input-secret = chave errada
+```
+
 ### 3. GitHub
 
 ```bash
@@ -71,6 +80,12 @@ Depois faça commit e push na `main`. Em **Settings → Pages**, a fonte deve se
 **Pela IA:** peça para publicar um texto seu. Ela corrige só ortografia e gramática, mostra as correções, salva em `rascunhos/` e envia com `npm run publicar` (regras em `CLAUDE.md`). Formato: [`modelo.md`](modelo.md). Imagens com caminho local são enviadas junto.
 
 "Atualizar o site" e `--publicar` usam o `gh` já logado no seu computador.
+
+### Comentários e curtidas
+
+- Todo comentário chega como **pendente**. Aprovação ou exclusão: painel local, aba **Comentários** (o status "aprovado" faz o comentário aparecer no artigo). O site **não avisa** quando chega um comentário novo; é preciso abrir o painel.
+- A curtida é uma por IP e publicação.
+- Só publicações com status "publicado" aceitam curtida e comentário.
 
 ### O que o texto aceita
 
@@ -96,11 +111,37 @@ Capa: além da imagem e da descrição, o campo "Legenda e crédito da capa" (`c
 
 Animações rodam num iframe isolado (`sandbox="allow-scripts"`, sem acesso à página, aos cookies ou ao token do painel) e numa CSP sem rede: o script, o estilo e as imagens (`data:`) precisam estar dentro do próprio arquivo, e só fontes do Google são aceitas. O build copia apenas as animações citadas em textos publicados e recusa nome inexistente. Respeite `prefers-reduced-motion`, como em `exemplo-basico.html`. O fundo é transparente e o site injeta o tema: use só as variáveis `--tinta`, `--suave`, `--linha`, `--cartao`, `--acento`, `--acento2`, `--ok`, `--erro`, `--aviso` e `--sobre` (texto sobre cor de destaque) para as cores, e elas acompanham o botão de tema da página, inclusive ao trocar. Como o iframe não enxerga a página, o site manda o tema por mensagem (`data-tema="dark|light"` na raiz do arquivo). Abrir o arquivo direto no navegador mostra as cores sem tema; veja pela prévia do painel.
 
-HTML cru aparece como texto, de propósito. As categorias ficam em `newsletter.config.json`.
+HTML cru aparece como texto, de propósito. Imagem que é link, como o selo da Google Play, usa `[![texto alternativo](/midia/arquivo.png)](https://endereço)`: ela abre o link, não o zoom da foto, e fica com no máximo 220 px de largura. As categorias ficam em `newsletter.config.json`.
 
 ### Página inicial
 
 A seção "Newsletter" da home mostra um carrossel com todas as publicações no ar, da mais recente para a mais antiga. É rolagem nativa com `scroll-snap` (funciona sem JavaScript); o `newsletter.js` liga os botões anterior e próxima e o contador ("1 a 3 de 5") só quando há mais cartões do que cabem na tela. Com uma publicação, o cartão ocupa a largura toda e os botões ficam escondidos. Sem publicações, a seção mostra só a mensagem "As primeiras publicações estão a caminho". Não há troca automática, de propósito.
+
+### Animações do Polímata Concursos
+
+- `animacoes/polimata-linha-do-tempo.html`: o pinguim da landing do app (`pinguins.js` e `pinguins.css`, copiados **para dentro** do arquivo, porque a CSP não deixa buscar nada fora) corre por uma linha do tempo e para em sete marcos. Os rótulos usam só mês, sem dia.
+- `animacoes/polimata-telas.html`: carrossel de oito telas do app. As imagens (WebP de 324×702) estão embutidas como `data:`. Troca sozinho a cada 2,8 s, pausa com o mouse por cima, e as telas e os pontos são clicáveis. Com movimento reduzido, não troca sozinho.
+
+## Solução de problemas
+
+**Comentário recusado** ("A verificação anti-spam não passou"): o worker registra o motivo da recusa do Turnstile (só o código, sem dado pessoal). Para ver ao vivo: `cd worker && npx wrangler tail --format json`, tente comentar e leia o campo `turnstile`.
+
+| Código | Significado |
+|---|---|
+| `not_configured` (503) | falta `TURNSTILE_SECRET`, `SAL` ou `DATABASE_URL` no worker |
+| `invalid-input-secret` | a chave gravada não é a *secret key* do widget (em geral foi gravada a *site key*) |
+| `timeout-or-duplicate` | token expirado ou repetido: recarregue a página e tente de novo |
+| `captcha_failed` (400) | o Turnstile recusou o token |
+| `too_many_pending` (429) | três comentários pendentes do mesmo visitante na publicação |
+| `rate_limited` (429) | mais de 10 ações por minuto por IP |
+
+Teste rápido da API sem navegador: `GET /p/<slug>` com o cabeçalho `Origin: https://eltobsjr.github.io` devolve curtidas e comentários aprovados; sem a origem permitida devolve 403.
+
+**Deploy do site falhou no último passo** ("Deployment failed, try again later" ou "Multiple artifacts named github-pages"): não use "Re-run failed jobs", que duplica o artefato e falha de novo. Dispare uma execução nova (`gh workflow run` ou republicar com `npm run publicar -- <arquivo> --publicar`).
+
+**Ordem para publicar um texto com animação ou ajuste de código novo:** `npm test`, commit e push da `main`, esperar o deploy terminar, e só então `npm run publicar -- rascunhos/<arquivo>.md --publicar`. O `publicar` só grava no banco e dispara o deploy; a animação precisa estar no git.
+
+**Rascunhos semeados:** `npm run semear` cria um rascunho por projeto do portfólio (data do dia em que rodou). Eles não aparecem no site; só o que tem status "publicado" aparece.
 
 ## Segurança
 
