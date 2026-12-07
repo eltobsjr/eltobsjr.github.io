@@ -30,7 +30,7 @@ async function exigirHumano(env, token, ip) {
   form.append("response", token);
   if (ip) form.append("remoteip", ip);
   const r = await (await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form, signal: AbortSignal.timeout(8000) })).json();
-  if (!r.success) recusar(400, "captcha_failed");
+  if (!r.success) { console.warn("turnstile", JSON.stringify(r["error-codes"] || [])); recusar(400, "captcha_failed"); }
 }
 
 /* o banco guarda um código derivado do IP com um sal secreto, nunca o IP */
