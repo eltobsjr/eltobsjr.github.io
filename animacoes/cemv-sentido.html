@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Busca pelo sentido</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vw; color: var(--tinta); font: 500 clamp(10px, 1.9vw, 17px)/1.35 system-ui, sans-serif; }
+  .linha { display: flex; gap: 2.5vw; align-items: stretch; justify-content: center; width: 94%; }
+  .no { flex: 1; max-width: 26%; padding: .7em .5em; border: 2px solid var(--linha); border-radius: .7em; background: var(--cartao); text-align: center; opacity: .45; transition: opacity .35s, border-color .35s, transform .35s; }
+  .no b { display: block; }
+  .no small { color: var(--suave); }
+  .no.ativo { opacity: 1; border-color: var(--acento); transform: translateY(-3px); }
+  p { margin: 0; min-height: 2.8em; width: 90%; text-align: center; }
+  .barra { display: flex; gap: .4em; }
+  .barra button { width: 1.8em; height: 1.8em; border-radius: 50%; border: 2px solid var(--linha); background: transparent; color: var(--tinta); font: inherit; cursor: pointer; }
+  .barra button[aria-current] { background: var(--acento); border-color: var(--acento); color: var(--sobre); }
+  @media (prefers-reduced-motion: reduce) { .no { transition: none; } }
+  svg { width: 92%; max-height: 66%; }
+  svg text { fill: var(--tinta); font: 500 17px system-ui, sans-serif; }
+  svg circle { fill: var(--suave); } .p, .f { opacity: 0; transition: opacity .5s; }
+  .p circle { fill: var(--acento); } .alvo circle { transition: r .4s, fill .4s; } .f line { stroke: var(--acento); stroke-width: 2.5; stroke-dasharray: 6 5; }
+  svg.pergunta .p, svg.perto .f { opacity: 1; } svg.perto .alvo circle { fill: var(--ok); r: 12px; }
+  svg rect { fill: var(--cartao); stroke: var(--linha); stroke-width: 2; }
+  @media (prefers-reduced-motion: reduce) { .p, .f { transition: none; } }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 640 300" id="mapa" role="img" aria-label="Frases como pontos em um mapa: as de sentido parecido ficam próximas">
+  <rect x="2" y="2" width="636" height="296" rx="16"/>
+  <g class="alvo"><circle cx="190" cy="100" r="8"/><text x="60" y="78">desconto precisa do gerente</text></g>
+  <circle cx="490" cy="80" r="8"/><text x="400" y="58">cadastro de veículo</text>
+  <circle cx="470" cy="230" r="8"/><text x="380" y="262">publicar na loja de apps</text>
+  <circle cx="120" cy="240" r="8"/><text x="50" y="272">peças em estoque</text>
+  <g class="f"><line x1="232" y1="142" x2="198" y2="108"/></g>
+  <g class="p"><circle cx="236" cy="146" r="9"/><text x="252" y="152">chefe libera abatimento</text></g>
+</svg>
+<p id="texto" aria-live="polite"></p>
+<div class="barra" id="barra"></div>
+<script>
+  const passos = [
+    [[], "1. Cada trecho das notas vira um ponto em um mapa de sentidos.", ""],
+    [[], "2. A pergunta vira um ponto também, sem repetir nenhuma palavra importante.", "pergunta"],
+    [[], "3. O vizinho mais próximo é a nota que responde. (Mapa ilustrativo.)", "pergunta perto"]
+  ];
+  const nos = [...document.querySelectorAll(".no")], barra = document.getElementById("barra");
+  let i = 0, relogio;
+  function mostrar(n) {
+    i = n;
+    document.getElementById("mapa").setAttribute("class", passos[n][2]);
+    nos.forEach(e => e.classList.toggle("ativo", passos[n][0].includes(e.id)));
+    document.getElementById("texto").textContent = passos[n][1];
+    [...barra.children].forEach((b, k) => k === n ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
+  }
+  passos.forEach((_, n) => {
+    const b = document.createElement("button");
+    b.textContent = n + 1; b.setAttribute("aria-label", "Passo " + (n + 1));
+    b.onclick = () => { clearInterval(relogio); mostrar(n); };
+    barra.append(b);
+  });
+  mostrar(0);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) relogio = setInterval(() => mostrar((i + 1) % passos.length), 3200);
+</script>
+</body>
+</html>
